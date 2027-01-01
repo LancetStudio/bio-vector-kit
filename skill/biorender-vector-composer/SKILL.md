@@ -1,0 +1,77 @@
+---
+name: biorender-vector-composer
+description: Compose BioRender-grade, zero-AI-artifact, true-vector scientific mechanism figures by combining local open-source medical illustrator SVGs (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt, Servier SMART) with procedural biological brushes (phospholipid bilayers, cell clusters, DNA, arrows) via the bio-vector-kit MCP server or CLI. Outputs native editable SVG, print-ready vector PDF, 600 DPI PNG, and optional Adobe Illustrator .ai handoff.
+---
+
+# BioRender-Grade True-Vector Scientific Figure Composer (`biorender-vector-composer`)
+
+Use this skill whenever the user asks for a **BioRender-style scientific mechanism diagram, graphical abstract, cellular pathway, organ/microenvironment schematic, or NSFC/journal schematic** with **zero AI bitmap artifacts** (crisp editable vector paths, live text, publication-ready typography, exact biological topology).
+
+## Core Principle: Never Blind-Draw Complex Anatomy from Scratch
+
+BioRender achieves publication polish by combining:
+1. **Pre-illustrated medical-artist SVG components** (organs, bones, mice, complex immune cells, lab instruments) — retrieved from the local open-source vector library (~7,000+ SVGs via `bio_search_assets`), NOT hallucinated from raw Bezier coordinates.
+2. **Procedural biological brushes & layout code** (curved phospholipid bilayers, smooth cell clusters, ion/perforin channels, DNA/mRNA, Transwell sections, curved activation/inhibition arrows, magnifier insets, exact typography) — drawn deterministically with `bio.js` (`schematic-figure`) or built-in primitives.
+3. **Unified journal palette harmonization** — passing `palette: 'biorender' | 'nature' | 'cell' | 'nsfc'` (or `tint`) to `A.place(...)` so assets from different libraries (Bioicons, TogoTV, Reactome, NIH BioArt) share one cohesive, muted, publication-grade color harmony.
+
+## Mandatory 5-Step Workflow
+
+### Step 1 — Check Local Catalog & Plan the Visual Skeleton
+- Call `bio_catalog_stats` (or run `biofig stats`) to verify synced sources and confirm whether companion `bio.js` (`schematic-figure`) is active.
+- Break the requested mechanism into **spatial zones** (e.g., Panel A vs Panel B comparison, Extracellular → Membrane → Cytoplasm → Nucleus, or Organ → Microenvironment zoom inset).
+- Separate **Asset Elements** (organs, specialized cells, mice, instruments → search library) from **Procedural Elements** (curved membranes, signaling arrows, receptors spanning a curve, labels, callout boxes → code).
+
+### Step 2 — Search & Visually Inspect Candidate SVG Assets (Never Pick Blindly!)
+- Call `bio_search_assets` with Chinese or English queries (`"成骨细胞"`, `"macrophage"`, `"T cell"`, `"femur bone"`, `"mitochondria"`, `"mouse"`, etc.).
+- **Always call `bio_preview_assets`** on the top 4–12 candidate IDs (passing the target `palette`, e.g., `'biorender'` or `'nature'`), then inspect the generated contact-sheet PNG with `read_file`.
+- Choose only clean, high-craft, stylistically compatible pure-vector assets (`hasRaster: false`). Avoid clunky clip-art or mismatched wireframe icons next to shaded 2.5D illustrations.
+
+### Step 3 — Write a Hybrid ESM Figure Script
+Place assets cleanly with `import * as A from '/bio-kit/assets.js'` alongside `import * as D from '/engine/bio.js'` (when companion `schematic-figure` is active):
+
+```js
+import * as D from '/engine/bio.js';
+import * as A from '/bio-kit/assets.js';
+
+export const figure = { name: 'mechanism_fig', widthMM: 183, heightMM: 105 };
+
+export default async function draw(F, L) {
+  const palette = 'biorender'; // 'biorender' | 'nature' | 'cell' | 'nsfc'
+
+  // Soft two-panel comparison cards
+  L.rect(F.root, 12, 22, 240, 265, { r: 8, fill: '#F8FAFC', stroke: '#CBD5E1', width: 0.7 });
+  L.rect(F.root, 266, 22, 240, 265, { r: 8, fill: '#FDF8F6', stroke: '#E5C3B8', width: 0.7 });
+
+  // Place harmonized real open-source medical-artist SVG components
+  const tcell = await A.place(F.root, '<verified-asset-id>', 90, 95, {
+    w: 58,
+    palette,
+    shadow: true,
+    F,
+    name: 'tcell',
+  });
+
+  // Procedural curved phospholipid bilayer & activation/inhibition arrows
+  D.bilayer(F.root, [[30, 175], [130, 168], [235, 175]], { half: 5.5 });
+  D.curveArrow(F.root, [tcell.ports.bottom, [120, 165]], { color: '#334155', width: 1.1 });
+  L.text(F.root, 90, 56, 'CD8+ T cell', { size: 7.5, weight: 'bold', anchor: 'middle' });
+}
+```
+
+### Step 4 — Render, Run Automated QA, and Visually Inspect Every Pixel
+- Call `bio_render_figure` (with `figPath` or inline `code`, `outDir`, `dpi: 600`).
+- Verify `qa.passed === true` (zero overlapping labels, zero clipped text, readable font sizes ≥ 5.5 pt).
+- **Mandatory visual check**: open the rendered `.png` with `read_file` and verify:
+  - Biological topology is accurate (transmembrane proteins actually span the bilayer; arrows point from true donor to true target; inhibitory T-bars vs activation arrows are correct).
+  - Palette harmony looks like a single cohesive BioRender / *Nature Reviews* figure (re-tune `tint` or `strength` on any outlier asset).
+  - Zero cramped text, zero label collisions over busy artwork, generous whitespace.
+- Fix any visual blemishes in code and re-render until spotless.
+
+### Step 5 — Deliver Editable Vectors + Proper Attribution
+- Deliver the self-contained `.svg`, print-ready `.pdf`, and 600 DPI `.png`.
+- Include the exact `attributions` returned in `manifest.json` (e.g., Bioicons / DBCLS TogoTV CC BY 4.0 / Reactome CC BY 4.0 / NIH BioArt Public Domain) so the user's paper or grant remains 100% copyright-compliant.
+- When the user wants manual drag-and-drop finishing on macOS, call `bio_open_illustrator` (or hand off to `illustrator-live-control`) to convert the `.svg` into native editable `.ai` layers with live text.
+
+## Licensing & Privacy Discipline
+- Never scrape or extract assets from BioRender.com.
+- Keep all downloaded third-party SVGs strictly in local `BIO_VECTOR_HOME` (never commit them into public Git repositories).

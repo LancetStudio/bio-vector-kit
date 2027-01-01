@@ -1,0 +1,43 @@
+{
+  "name": "@lancetstudio/bio-vector-kit",
+  "version": "0.1.0",
+  "description": "Zero-dependency AI-native BioRender-grade true-vector scientific illustration MCP server, CLI, and open biomedical SVG asset composer.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "biofig": "./bin/biofig.mjs"
+  },
+  "exports": {
+    ".": "./src/render-bridge.mjs",
+    "./catalog": "./src/catalog.mjs",
+    "./recolor": "./src/svg-recolor.mjs",
+    "./normalize": "./src/svg-normalize.mjs"
+  },
+  "scripts": {
+    "mcp": "node ./src/mcp-server.mjs",
+    "sync": "node ./bin/biofig.mjs sync",
+    "test": "node ./test/smoke.mjs"
+  },
+  "keywords": [
+    "biorender",
+    "scientific-illustration",
+    "bioinformatics",
+    "svg",
+    "vector-graphics",
+    "mcp",
+    "mcp-server",
+    "ai-agent",
+    "bioicons",
+    "reactome",
+    "togotv",
+    "niaid-bioart"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LancetStudio/bio-vector-kit.git"
+  },
+  "author": "Lancet Studio"
+}

@@ -1,0 +1,163 @@
+{
+  "biorender": {
+    "name": "BioRender Classic",
+    "description": "Soft muted biomedical palette with gentle teal, coral, lavender, and warm amber tones.",
+    "background": "#FFFFFF",
+    "ink": "#2B3440",
+    "mutedInk": "#64748B",
+    "stroke": "#334155",
+    "strokeScale": 0.9,
+    "roles": {
+      "primary": "#4A90A4",
+      "secondary": "#E07A5F",
+      "accent": "#81B29A",
+      "highlight": "#F2CC8F",
+      "purple": "#8E7DBE",
+      "neutral": "#CBD5E1",
+      "surface": "#F8FAFC",
+      "membrane": "#E8B87D",
+      "danger": "#D95D5D",
+      "immune": "#5B9BD5",
+      "tumor": "#D9777F"
+    },
+    "hueMap": [
+      { "from": [0, 22], "to": "#D96B6B" },
+      { "from": [22, 50], "to": "#E5A068" },
+      { "from": [50, 80], "to": "#E8C97A" },
+      { "from": [80, 165], "to": "#6FB094" },
+      { "from": [165, 210], "to": "#5299B0" },
+      { "from": [210, 255], "to": "#5E8AC7" },
+      { "from": [255, 310], "to": "#9580C4" },
+      { "from": [310, 360], "to": "#D67B9D" }
+    ],
+    "satCap": 0.52,
+    "lightRange": [0.34, 0.88]
+  },
+  "nature": {
+    "name": "Nature Reviews",
+    "description": "Editorial Nature Reviews muted cool-blue, sage, terracotta, and slate palette.",
+    "background": "#FFFFFF",
+    "ink": "#1E293B",
+    "mutedInk": "#475569",
+    "stroke": "#283548",
+    "strokeScale": 0.85,
+    "roles": {
+      "primary": "#3B7EA1",
+      "secondary": "#C86D51",
+      "accent": "#5A9B85",
+      "highlight": "#D9B45A",
+      "purple": "#7C6FA6",
+      "neutral": "#94A3B8",
+      "surface": "#F5F7FA",
+      "membrane": "#D4A373",
+      "danger": "#C04848",
+      "immune": "#4B86B4",
+      "tumor": "#C8646E"
+    },
+    "hueMap": [
+      { "from": [0, 22], "to": "#C45B56" },
+      { "from": [22, 50], "to": "#D4925A" },
+      { "from": [50, 80], "to": "#D9BC6A" },
+      { "from": [80, 165], "to": "#5E9E82" },
+      { "from": [165, 210], "to": "#4289A3" },
+      { "from": [210, 255], "to": "#4A7AB5" },
+      { "from": [255, 310], "to": "#8272B5" },
+      { "from": [310, 360], "to": "#BD6C8E" }
+    ],
+    "satCap": 0.45,
+    "lightRange": [0.32, 0.86]
+  },
+  "cell": {
+    "name": "Cell Graphical Abstract",
+    "description": "Crisp high-clarity Cell Press palette with warm coral, cerulean, and mint highlights.",
+    "background": "#FFFFFF",
+    "ink": "#1A202C",
+    "mutedInk": "#4A5568",
+    "stroke": "#2D3748",
+    "strokeScale": 0.9,
+    "roles": {
+      "primary": "#2B8CBE",
+      "secondary": "#E6615A",
+      "accent": "#4EB38B",
+      "highlight": "#F4B95A",
+      "purple": "#807DBA",
+      "neutral": "#A0AEC0",
+      "surface": "#F7FAFC",
+      "membrane": "#E6AF6E",
+      "danger": "#D73027",
+      "immune": "#3690C0",
+      "tumor": "#E0636F"
+    },
+    "hueMap": [
+      { "from": [0, 22], "to": "#DF5F5B" },
+      { "from": [22, 50], "to": "#EC9A54" },
+      { "from": [50, 80], "to": "#F0C961" },
+      { "from": [80, 165], "to": "#52B088" },
+      { "from": [165, 210], "to": "#3494B8" },
+      { "from": [210, 255], "to": "#4682C8" },
+      { "from": [255, 310], "to": "#8775C2" },
+      { "from": [310, 360], "to": "#D46D9A" }
+    ],
+    "satCap": 0.60,
+    "lightRange": [0.32, 0.88]
+  },
+  "nsfc": {
+    "name": "NSFC Grant Clean",
+    "description": "High-readability scientific grant palette optimized for print & PDF review.",
+    "background": "#FFFFFF",
+    "ink": "#1F2937",
+    "mutedInk": "#4B5563",
+    "stroke": "#334155",
+    "strokeScale": 0.92,
+    "roles": {
+      "primary": "#2D6A9F",
+      "secondary": "#D96B52",
+      "accent": "#3E9677",
+      "highlight": "#E6A94C",
+      "purple": "#7B6AA8",
+      "neutral": "#9CA3AF",
+      "surface": "#F3F6FA",
+      "membrane": "#D9A46A",
+      "danger": "#C94A4A",
+      "immune": "#3B82B6",
+      "tumor": "#D46A78"
+    },
+    "hueMap": [
+      { "from": [0, 22], "to": "#CE5A54" },
+      { "from": [22, 50], "to": "#DF9554" },
+      { "from": [50, 80], "to": "#E4C062" },
+      { "from": [80, 165], "to": "#4B9B7B" },
+      { "from": [165, 210], "to": "#3888A8" },
+      { "from": [210, 255], "to": "#3E76B5" },
+      { "from": [255, 310], "to": "#7E6EB2" },
+      { "from": [310, 360], "to": "#C66B8E" }
+    ],
+    "satCap": 0.50,
+    "lightRange": [0.30, 0.87]
+  },
+  "grayscale": {
+    "name": "Print Grayscale",
+    "description": "Clean publication-safe monochrome tonal range.",
+    "background": "#FFFFFF",
+    "ink": "#111827",
+    "mutedInk": "#6B7280",
+    "stroke": "#1F2937",
+    "strokeScale": 0.95,
+    "grayscale": true,
+    "roles": {
+      "primary": "#4B5563",
+      "secondary": "#6B7280",
+      "accent": "#9CA3AF",
+      "highlight": "#D1D5DB",
+      "purple": "#52525B",
+      "neutral": "#E5E7EB",
+      "surface": "#F9FAFB",
+      "membrane": "#9CA3AF",
+      "danger": "#374151",
+      "immune": "#4B5563",
+      "tumor": "#6B7280"
+    },
+    "satCap": 0,
+    "lightRange": [0.22, 0.90]
+  }
+}

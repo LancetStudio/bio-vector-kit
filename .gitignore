@@ -1,0 +1,11 @@
+# Third-party downloaded/normalized SVG asset library (synced locally via `biofig sync`)
+assets/
+raw/
+cache/
+tmp/
+out/
+*.log
+.DS_Store
+node_modules/
+.env
+.env.*
