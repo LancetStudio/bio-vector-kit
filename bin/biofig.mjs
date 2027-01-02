@@ -29,6 +29,7 @@ import { loadThemes } from '../src/svg-recolor.mjs';
 import { renderContactSheet } from '../src/contact-sheet.mjs';
 import { renderFigure } from '../src/render-bridge.mjs';
 import { openInIllustrator } from '../src/illustrator-bridge.mjs';
+import { runDoctor, runSetup } from '../src/setup.mjs';
 import { syncAssets } from '../src/sync/index.mjs';
 import { findSchematicFoundation, getDataHome } from '../src/paths.mjs';
 
@@ -60,6 +61,9 @@ if (!cmd || cmd === 'help' || flags.help) {
   console.log(`biofig — BioRender-grade true-vector scientific figure CLI & MCP toolkit
 
 Commands:
+  biofig doctor                                 Check Node.js, Chrome/Edge, catalog, and AI clients
+  biofig setup [--client auto|claude-code|codex|cursor|claude-desktop] [--dry-run]
+                                                Install Agent Skill and register MCP into local AI clients
   biofig stats                                  Show local asset catalog statistics & themes
   biofig sync [--sources a,b] [--download-all]  Refresh URL index (fast, lazy fetch) or download all SVGs offline
   biofig sync --mirror <tar.gz URL>             Restore pre-normalized assets from personal mirror (e.g. R2)
@@ -76,6 +80,16 @@ Commands:
 try {
   if (cmd === 'mcp') {
     await import('../src/mcp-server.mjs');
+  } else if (cmd === 'doctor') {
+    const res = runDoctor();
+    console.log(JSON.stringify(res, null, 2));
+    if (!res.ok) process.exit(1);
+  } else if (cmd === 'setup') {
+    const res = runSetup({
+      client: typeof flags.client === 'string' ? flags.client : 'auto',
+      dryRun: Boolean(flags['dry-run']),
+    });
+    console.log(JSON.stringify(res, null, 2));
   } else if (cmd === 'stats') {
     const cat = loadCatalog(true);
     const themes = loadThemes();

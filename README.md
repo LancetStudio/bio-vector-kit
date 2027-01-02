@@ -1,178 +1,186 @@
+<div align="center">
+
 # bio-vector-kit
 
-**Zero-dependency AI-native BioRender-grade true-vector scientific illustration MCP server, CLI, and open biomedical SVG composer.**
+**BioRender-grade true-vector scientific illustration plugin (MCP Server + Agent Skill + CLI) for AI coding & research agents.**
 
-> Stop letting AI models hallucinate muddy raster bitmaps or mangled Bezier organs.  
-> `bio-vector-kit` gives AI coding & research agents (**T3 Code, Claude Code, Codex, Antigravity, Cursor**) direct programmatic access to **thousands of real medical-illustrator open-source SVG components** combined with **procedural biological brushes** (curved phospholipid bilayers, cell clusters, DNA, pathways) and **one-click journal palette harmonization** (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, *Grayscale*).
+[English](./README.md) · [简体中文](./README_ZH.md)
 
-Every output is **100% true vector** — native editable `.svg`, print-ready vector `.pdf`, 600 DPI `.png`, and optional one-click handoff to Adobe Illustrator (`.ai`) with zero AI bitmap artifacts.
+[![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
+[![Open Vectors](https://img.shields.io/badge/Open_Biomedical_SVGs-9%2C078-4A90A4)](#open-access-asset-sources)
+[![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-6B5CE7)](#connect-to-your-ai-client)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-0EA5E9)](#quick-install)
 
-### Live Output Showcase (100% True Vector, Zero AI Bitmaps)
+</div>
 
-Rendered directly from [`examples/tme-immunotherapy-demo.mjs`](./examples/tme-immunotherapy-demo.mjs) in standalone mode using open-source NIH/NIAID BioArt, Bioicons (Servier), and Reactome SVGs + procedural phospholipid bilayers:
+> **Stop letting AI generate blurry raster diagrams with garbled labels or mangled Bezier organs.**  
+> `bio-vector-kit` equips **Claude Code, OpenAI Codex, Cursor, Claude Desktop, VS Code, and T3 Code** with **9,078 open-access medical-illustrator SVGs** (fetched lazily on demand — **0 MB upfront download**), **procedural biological brushes** (curved phospholipid bilayers, perforin pores, arrows, callouts), **one-click journal palette harmonization**, and **automated typography overlap QA**.
 
-![BioRender-grade True-Vector Mechanism Demo](./docs/assets/tme-immunotherapy-demo.png)
-
-**Visual Asset Contact Sheet** (`biofig preview --palette biorender`) — heterogeneous open-source SVGs automatically harmonized to one cohesive journal palette before composing:
-
-![Visual Asset Contact Sheet](./docs/assets/preview-contact-sheet.png)
+<p align="center">
+  <img src="./docs/assets/tme-immunotherapy-demo.png" alt="BioRender-grade true-vector mechanism figure rendered by bio-vector-kit" width="100%" />
+  <br />
+  <em>Rendered 100% from code + open-source medical SVGs (<a href="./examples/tme-immunotherapy-demo.mjs">reproduce in 1 command</a>) — native editable SVG, print PDF &amp; 600 DPI PNG, zero AI bitmap artifacts.</em>
+</p>
 
 ---
 
-## Why This Works
+## Why `bio-vector-kit`?
 
-BioRender's signature polish comes from four pillars, not magic:
-1. **Curated medical-artist SVG vectors** (organs, bones, mice, immune cells, labware)
-2. **Procedural curve brushes** (phospholipid bilayers, DNA/RNA, smooth signaling arrows)
-3. **Cohesive muted color harmonization** (unified shading & stroke weights)
-4. **Clean vector typography & alignment**
+| Dimension | BioRender (Paid SaaS) | AI Image Generators | Raw LLM Hand-Coded SVG | **`bio-vector-kit`** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cost & Watermarks** | Paid subscription for publication license | API credits; watermark/quality drift | Free | **100% Free & Open Source (GPL-3.0)** |
+| **Visual Fidelity** | High (curated medical art) | High painterly look, **garbled text & artifacts** | Poor on complex organs/mice/cells | **Medical-artist SVGs + unified journal shading** |
+| **Editability** | Locked in web canvas | Flat uneditable PNG pixels | Editable XML | **Native SVG, Vector PDF, 600 DPI PNG & Adobe Illustrator `.ai`** |
+| **Upfront Download** | Cloud | Cloud | None | **0 MB upfront** (427 KB index → lazy-caches only used SVGs) |
+| **Publication Compliance** | Requires active paid license ID | Unclear training provenance | Safe | **100% Open Licenses** (PD / CC0 / MIT / CC BY) + **auto attribution** |
 
-`bio-vector-kit` replicates all four deterministically in pure **Node.js >= 22 ESM** (zero `npm install` bloat) + Headless Chrome CDP:
+---
 
-```text
-Open-Source Vector Libraries (synced locally via `biofig sync`)
-  ├── Bioicons (github.com/duerrsimon/bioicons)           ~2,830 SVGs (CC0 / MIT / CC-BY)
-  ├── DBCLS TogoTV (dbarchive.biosciencedbc.jp)           ~2,100 SVGs (CC BY 4.0)
-  ├── Reactome Icon Library (reactome.org/icon-lib)       ~2,570 SVGs (CC BY 4.0)
-  ├── NIH / NIAID BioArt Source (bioart.niaid.nih.gov)    Public Domain medical vectors
-  └── Servier Medical Art (smart.servier.com, optional)   CC BY 4.0 PPTX->SVG converter
-                          │
-                          ▼
-        SVG Normalizer + ID Isolator + Palette Harmonizer
-        (BioRender / Nature Reviews / Cell / NSFC / Grayscale)
-                          │
-                          ▼
-     MCP Server (`bio-vector-kit`) + CLI (`biofig`) + Agent Skill
-     • bio_search_assets   — Bilingual (ZH/EN) semantic search
-     • bio_preview_assets  — Labeled visual contact-sheet PNG
-     • bio_render_figure   — Hybrid real-SVG + procedural bio.js renderer + QA gate
-     • bio_open_illustrator — Instant macOS Adobe Illustrator editable vector handoff
+## Visual Asset Picking (Zero Blind Guessing)
+
+Before composing a figure, your AI agent searches **9,078 icons in English or Chinese** and renders a numbered **Visual Contact Sheet** harmonized to your target journal palette (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, or *Grayscale*):
+
+<p align="center">
+  <img src="./docs/assets/preview-contact-sheet.png" alt="Visual contact sheet with BioRender palette harmonization" width="92%" />
+</p>
+
+---
+
+## Quick Install
+
+**Prerequisites:** **Node.js >= 22** (zero `npm install` runtime dependencies) and **Google Chrome, Chromium, or Microsoft Edge**.
+
+### Option 1 — One-Line Installer + Auto-Setup (macOS / Linux)
+```bash
+curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
+biofig setup
+```
+`biofig setup` installs the portable `biorender-vector-composer` Agent Skill into `~/.agents/skills/` & `~/.claude/skills/` and registers the MCP server into detected AI clients (backing up any existing JSON config before modifying). Preview first with `biofig setup --dry-run`.
+
+### Option 2 — Claude Code Plugin Marketplace (Skill + MCP in 2 Commands)
+```bash
+/plugin marketplace add LancetStudio/bio-vector-kit
+/plugin install bio-vector-kit@bio-vector-kit
 ```
 
----
+### Option 3 — Install Globally via npm from GitHub
+```bash
+npm install -g github:LancetStudio/bio-vector-kit
+biofig doctor
+```
 
-## Quick Start
+### Option 4 — Agent Skills CLI (`skills.sh`)
+```bash
+npx skills add LancetStudio/bio-vector-kit
+```
 
-### Requirements
-- **Node.js >= 22** (uses built-in `fetch`, `WebSocket`, ESM — **zero `npm install` dependencies**)
-- **Google Chrome / Chromium / Edge** installed locally (for headless SVG DOM layout, PDF/PNG rendering, and exact text bounding-box QA)
-- **git** (for shallow sparse sync of Bioicons)
-
-### 1. Clone & Start Drawing Immediately (Zero Bulk Download!)
-`bio-vector-kit` ships with a compact, license-clean **URL metadata index (~400 KB gzipped)** covering **~9,000 open-access biomedical SVGs** (zero third-party image files stored in Git).
-
+### Option 5 — Clone & Run Directly (Zero Install)
 ```bash
 git clone https://github.com/LancetStudio/bio-vector-kit.git
 cd bio-vector-kit
-
-# Instant bilingual search across ~9,000 icons (0 downloads needed!)
-node ./bin/biofig.mjs search "巨噬细胞"
-node ./bin/biofig.mjs search "femur bone" --limit 12
-```
-
-When you preview or render a figure, **`bio-vector-kit` automatically fetches only the exact SVGs your figure uses on demand** from their official upstream URLs, normalizes them, and caches them locally in `~/.bio-vector-kit/assets/` for instant reuse.
-
-#### Optional: Full Offline Sync or Private Mirror
-```bash
-# Refresh the URL index from upstream open APIs (takes ~15 seconds)
-node ./bin/biofig.mjs sync
-
-# Optional: pre-download all SVGs for 100% offline workstations
-node ./bin/biofig.mjs sync --download-all
-
-# Optional: pack your local cache for a private Cloudflare R2 / S3 mirror across your own devices
-node ./bin/biofig.mjs pack-mirror bio-assets-mirror.tar.gz
-# Restore on another machine:
-BIO_VECTOR_MIRROR_URL="https://<your-private-r2>/bio-assets-mirror.tar.gz" node ./bin/biofig.mjs sync
-```
-
-### 2. Search & Visually Preview Assets
-```bash
-# Bilingual (English or Chinese) search
-node ./bin/biofig.mjs search "巨噬细胞"
-node ./bin/biofig.mjs search "femur bone" --limit 12
-
-# Generate a visual contact sheet harmonized to the BioRender palette
-node ./bin/biofig.mjs preview bioicons/cells/macrophage togotv/anatomy/femur --palette biorender --out preview.png
-```
-
-### 3. Render a Hybrid True-Vector Mechanism Figure
-Write a clean ESM figure script combining real medical-artist SVGs (`A.place`) with procedural lipid bilayers & arrows:
-
-```js
-import * as A from '/bio-kit/assets.js';
-// When companion schematic-figure (bio.js) is installed, you can also import:
-// import * as D from '/engine/bio.js';
-
-export const figure = { name: 'example_mechanism', widthMM: 183, heightMM: 105 };
-
-export default async function draw(F, L) {
-  const palette = 'biorender';
-  const cell = await A.place(F.root, 'bioicons/cells/macrophage', 120, 120, {
-    w: 75,
-    palette,
-    shadow: true,
-    F,
-    name: 'mac',
-  });
-  L.bilayer(F.root, [[30, 210], [220, 200], [420, 210]], { half: 6 });
-  L.arrow(F.root, cell.ports.right, [260, 120], { color: '#334155', width: 1.2 });
-  L.text(F.root, 120, 72, 'Macrophage', { size: 8, weight: 'bold', anchor: 'middle' });
-}
-```
-
-Render to `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, and automated overlap QA:
-```bash
-node ./bin/biofig.mjs render ./examples/tme-cytotoxicity-demo.mjs --out ./out --dpi 600
+node ./bin/biofig.mjs doctor
+node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone --out ./out
 ```
 
 ---
 
-## Register as an AI Agent MCP Plugin
+## Connect to Your AI Client
 
-`bio-vector-kit` speaks standard stdio **Model Context Protocol (MCP)**.
+<details open>
+<summary><b>Claude Code CLI</b></summary>
 
-### T3 Code / Claude Code / Cursor / Antigravity
-Add the MCP server configuration pointing to `src/mcp-server.mjs`:
+```bash
+# If installed globally via install.sh or npm:
+claude mcp add -s user bio-vector-kit -- biofig mcp
+
+# Or directly from a cloned directory:
+claude mcp add -s user bio-vector-kit -- node --use-env-proxy /path/to/bio-vector-kit/src/mcp-server.mjs
+```
+</details>
+
+<details>
+<summary><b>OpenAI Codex CLI</b></summary>
+
+```bash
+codex mcp add bio-vector-kit -- biofig mcp
+# Or from a cloned directory:
+codex mcp add bio-vector-kit -- node --use-env-proxy /path/to/bio-vector-kit/src/mcp-server.mjs
+```
+</details>
+
+<details>
+<summary><b>Cursor / Claude Desktop / T3 Code / Antigravity / VS Code</b></summary>
+
+Add to your MCP config (`~/.cursor/mcp.json`, `claude_desktop_config.json`, or your IDE MCP settings):
 
 ```json
 {
   "mcpServers": {
     "bio-vector-kit": {
       "command": "node",
-      "args": ["/absolute/path/to/bio-vector-kit/src/mcp-server.mjs"],
-      "env": {
-        "BIO_VECTOR_HOME": "/absolute/path/to/.bio-vector-kit"
-      }
+      "args": [
+        "--use-env-proxy",
+        "/absolute/path/to/bio-vector-kit/src/mcp-server.mjs"
+      ]
     }
   }
 }
 ```
-
-### Exposed MCP Tools
-| Tool | Purpose |
-| :--- | :--- |
-| `bio_catalog_stats` | Inspect synced library counts, themes, and companion `bio.js` engine status |
-| `bio_search_assets` | Search thousands of local pure-vector SVGs in Chinese or English |
-| `bio_preview_assets` | Render a numbered visual contact-sheet PNG (with live palette preview) |
-| `bio_render_figure` | Render an inline or file-based ESM figure script to SVG + PDF + 600 DPI PNG + QA |
-| `bio_sync_assets` | Sync upstream open libraries or restore from a personal mirror URL |
-| `bio_open_illustrator` | macOS: Open rendered `.svg` directly in Adobe Illustrator as editable vector layers |
-
-### Agent Skill
-Copy `skill/biorender-vector-composer/SKILL.md` into your agent skills directory (`~/.t3/skills/sci-figure/` or `~/.claude/skills/`) so your agents automatically follow the 5-step visual inspection and QA workflow.
+</details>
 
 ---
 
-## Upstream Attributions & Compliance
+## Try Asking Your AI Right Away
 
-This toolkit strictly avoids scraping or reverse-engineering commercial tools like BioRender. All supported upstream sources are official open-access biomedical libraries. Every rendered `manifest.json` automatically lists the exact attributions of every asset used in your figure:
+Once connected, just talk to your AI naturally — no coding needed:
 
-- **Bioicons** — Simon Dürr & contributors ([github.com/duerrsimon/bioicons](https://github.com/duerrsimon/bioicons)), CC0 / MIT / CC BY
-- **DBCLS Togo Picture Gallery (TogoTV)** — Database Center for Life Science ([togotv.dbcls.jp](https://togotv.dbcls.jp/en/pics.html)), CC BY 4.0
-- **Reactome Icon Library** — Reactome Consortium ([reactome.org/icon-lib](https://reactome.org/icon-lib)), CC BY 4.0
-- **NIH / NIAID BioArt Source** — National Institute of Allergy and Infectious Diseases ([bioart.niaid.nih.gov](https://bioart.niaid.nih.gov)), Public Domain (US Government work)
-- **Servier Medical Art (SMART)** — Servier ([smart.servier.com](https://smart.servier.com)), CC BY 4.0
+> *"Use `bio-vector-kit` to draw a two-panel BioRender-style mechanism figure comparing untreated tumor immune evasion vs. anti-PD-1 cytotoxic killing. Preview candidate immune cell SVGs first, harmonize to the `biorender` palette, render 600 DPI PNG + editable SVG + PDF, and visually check that no text overlaps."*
+
+> *"帮我用 `bio-vector-kit` 画一张 Nature Reviews 风格的机制图：巨噬细胞极化与 CD8+ T 细胞耗竭（左右对照版式），先搜素材看联系表确认画风统一，输出可编辑矢量 SVG、PDF 和 600 DPI PNG。"*
+
+---
+
+## MCP Tools & CLI Reference
+
+| MCP Tool | CLI Equivalent | What It Does |
+| :--- | :--- | :--- |
+| `bio_catalog_stats` | `biofig stats` | Inspect indexed vector counts, themes, and local runtime status |
+| `bio_search_assets` | `biofig search "<query>"` | Bilingual (EN/ZH) search across 9,078 open biomedical SVGs |
+| `bio_preview_assets` | `biofig preview <id1> <id2>` | Generate a numbered contact-sheet PNG with live palette harmonization |
+| `bio_render_figure` | `biofig render <fig.mjs>` | Render true-vector `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, QA & attributions |
+| `bio_sync_assets` | `biofig sync [--download-all]` | Refresh upstream URL index (~10 s) or pre-download all SVGs for offline work |
+| `bio_open_illustrator` | `biofig open-ai <fig.svg>` | macOS: Open `.svg` directly in Adobe Illustrator as editable vector layers |
+| — | `biofig doctor` / `biofig setup` | Diagnose Node/Chrome/proxy setup & auto-configure AI clients |
+
+### Built-In Journal Color Themes (`palettes/themes.json`)
+`biorender` (BioRender Classic) · `nature` (Nature Reviews) · `cell` (Cell Graphical Abstract) · `nsfc` (NSFC Grant Clean) · `grayscale` (Print Monochrome) — plus per-asset `tint: "#hex"` monochrome shading that preserves 2.5D gradients!
+
+---
+
+## Open-Access Asset Sources
+
+Zero third-party SVG binaries are committed to Git. `bio-vector-kit` ships a **427 KB** compressed URL metadata index and fetches individual SVGs directly from their official open hosts on demand (caching normalized copies in `~/.bio-vector-kit/assets/`):
+
+| Source | Indexed SVGs | License |
+| :--- | ---: | :--- |
+| **[Bioicons](https://github.com/duerrsimon/bioicons)** (incl. Servier conversions) | 2,830 | CC0 / MIT / CC BY |
+| **[Reactome Icon Library](https://reactome.org/icon-lib)** (live CDN release) | 2,571 | CC BY 4.0 |
+| **[DBCLS TogoTV](https://togotv.dbcls.jp/en/pics.html)** (NBDC LSDB Archive) | 2,105 | CC BY 4.0 |
+| **[NIH / NIAID BioArt Source](https://bioart.niaid.nih.gov)** (via Public Domain SVG archive) | 1,572 | Public Domain |
+| **[Servier Medical Art](https://smart.servier.com)** *(optional local PPTX→SVG adapter)* | On-demand | CC BY 4.0 |
+
+Every render automatically outputs exact required attributions in `manifest.json`. See [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md) for publication guidelines and private Cloudflare R2 / S3 mirror instructions.
+
+---
+
+## FAQ
+
+- **Behind an HTTP(S) proxy?** `biofig` automatically activates Node 24 `--use-env-proxy` whenever `HTTPS_PROXY` / `HTTP_PROXY` is set.
+- **Want 100% offline usage?** Run `biofig sync --download-all` once, or archive your local cache with `biofig pack-mirror` to restore across your own machines via `BIO_VECTOR_MIRROR_URL`.
+- **Why does every SVG stay cleanly styled when combining 15 icons?** Our normalizer automatically strips `ns0:` XML namespace prefixes (common in NIH BioArt SVGs) and scopes every `id`, `url(#...)`, and `<style>` CSS class (`.cls-1`, `.st0`) per instance so embedded Illustrator SVGs never collide.
 
 ## License
 

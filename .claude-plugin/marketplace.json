@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "bio-vector-kit",
+  "description": "BioRender-grade true-vector scientific illustration MCP server & Agent Skill powered by 9,000+ open-source biomedical SVGs.",
+  "owner": {
+    "name": "LancetStudio",
+    "url": "https://github.com/LancetStudio"
+  },
+  "plugins": [
+    {
+      "name": "bio-vector-kit",
+      "description": "Search 9,078 open biomedical SVGs (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt), visually preview contact sheets, harmonize journal palettes, and render publication-ready true-vector SVG/PDF/600 DPI PNG mechanism figures.",
+      "version": "0.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/biorender-vector-composer"
+      ]
+    }
+  ]
+}
