@@ -10,6 +10,7 @@
 [![npm version](https://img.shields.io/npm/v/bio-vector-kit.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/bio-vector-kit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-active-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
+[![Glama MCP](https://img.shields.io/badge/Glama-MCP_Directory-111827)](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
@@ -130,6 +131,14 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 | **ChatGPT (Custom GPT Actions / Connectors)** | Remote OpenAPI 3.1 (`/openapi.json`) or Streamable HTTP MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
 | **Claude.ai (Web / Mobile)** | Remote Streamable HTTP MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
 | **Dify / Coze / FastGPT / n8n** | Import `/openapi.json` or Remote MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
+
+### Try & Inspect on Glama
+
+You can browse `bio-vector-kit`'s MCP tools, inspect its quality score, and test it online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) via the [Glama MCP Server listing](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit):
+
+<a href="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit/badge" alt="bio-vector-kit MCP server" />
+</a>
 
 <details open>
 <summary><b>Claude Code CLI</b></summary>

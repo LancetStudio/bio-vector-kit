@@ -10,6 +10,7 @@
 [![npm version](https://img.shields.io/npm/v/bio-vector-kit.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/bio-vector-kit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-已上架-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
+[![Glama MCP](https://img.shields.io/badge/Glama-已收录-111827)](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/零第三方依赖-0-brightgreen)](#极速安装)
@@ -129,6 +130,14 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 | **ChatGPT（Custom GPT Actions / Connectors）** | 远程 OpenAPI 3.1（`/openapi.json`）或 HTTP MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
 | **Claude.ai（网页 / 手机 App）** | 远程 Streamable HTTP MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
 | **Dify / Coze / FastGPT / n8n** | 导入 `/openapi.json` 或远程 MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
+
+### 在 Glama 在线浏览与检测
+
+也可以直接在 [Glama MCP 目录页面](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit) 查看 `bio-vector-kit` 的工具清单与评分，并通过 [MCP Inspector](https://glama.ai/mcp/inspector) 在线测试：
+
+<a href="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit/badge" alt="bio-vector-kit MCP server" />
+</a>
 
 <details open>
 <summary><b>Claude Code</b></summary>
