@@ -2,12 +2,14 @@ cff-version: 1.2.0
 title: "bio-vector-kit: Zero-Dependency True-Vector Scientific Illustration Toolkit for AI Agents"
 message: "If you use bio-vector-kit to create figures for a manuscript, grant, or presentation, please consider citing or mentioning this repository in your Methods or Acknowledgements."
 type: software
+abstract: "A zero-dependency Node.js toolkit (stdio & Streamable HTTP MCP Server, OpenAPI 3.1 REST API, Agent Skill, and CLI) that equips AI coding and research agents to compose BioRender-grade, watermark-free true-vector scientific figures (native editable SVG, print PDF, 600 DPI PNG) from 9,078 lazily indexed open-access biomedical SVGs with journal palette harmonization and automated typography overlap QA."
 authors:
   - name: "LancetStudio"
 repository-code: "https://github.com/LancetStudio/bio-vector-kit"
 url: "https://github.com/LancetStudio/bio-vector-kit"
 license: "GPL-3.0-or-later"
 version: "0.3.0"
+date-released: "2027-01-02"
 keywords:
   - scientific-illustration
   - biorender-alternative
@@ -15,3 +17,4 @@ keywords:
   - svg
   - mcp-server
   - bioinformatics
+  - ai-agent
