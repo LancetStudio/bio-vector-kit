@@ -1,0 +1,24 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      bioVectorHome:
+        type: string
+        title: Local Asset Cache Directory
+        description: Optional custom path to store lazy-fetched open-source SVG caches (defaults to ~/.bio-vector-kit).
+      httpsProxy:
+        type: string
+        title: Optional HTTPS Proxy
+        description: Optional proxy URL (e.g. http://127.0.0.1:7890) for upstream SVG fetches.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['--use-env-proxy', 'src/mcp-server.mjs'],
+      env: {
+        ...(config.bioVectorHome ? { BIO_VECTOR_HOME: config.bioVectorHome } : {}),
+        ...(config.httpsProxy ? { HTTPS_PROXY: config.httpsProxy, HTTP_PROXY: config.httpsProxy } : {})
+      }
+    })
+  exampleConfig: {}

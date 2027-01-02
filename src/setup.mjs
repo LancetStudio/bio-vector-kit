@@ -31,6 +31,7 @@ export function runDoctor() {
   const gitPath = which('git');
   const claudeCli = which('claude');
   const codexCli = which('codex');
+  const geminiCli = which('gemini');
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy || null;
 
   const checks = [
@@ -51,6 +52,7 @@ export function runDoctor() {
     detectedAgents: {
       claudeCode: Boolean(claudeCli),
       codexCli: Boolean(codexCli),
+      geminiCli: Boolean(geminiCli),
       cursorConfig: existsSync(join(homedir(), '.cursor')),
       claudeDesktop: existsSync(getClaudeDesktopConfigPath()),
     },

@@ -145,7 +145,7 @@ export function startBridgeServer(projectRoot, foundationRoot) {
 export async function launchHeadlessChrome() {
   const chrome = findChrome();
   const prof = mkdtempSync(join(tmpdir(), 'bvk-cdp-'));
-  const proc = spawn(chrome, [
+  const chromeArgs = [
     '--headless=new',
     '--remote-debugging-port=0',
     `--user-data-dir=${prof}`,
@@ -154,8 +154,12 @@ export async function launchHeadlessChrome() {
     '--hide-scrollbars',
     '--font-render-hinting=none',
     '--no-proxy-server',
-    'about:blank',
-  ]);
+  ];
+  if (process.env.BIO_VECTOR_CHROME_NO_SANDBOX === '1') {
+    chromeArgs.push('--no-sandbox', '--disable-dev-shm-usage');
+  }
+  chromeArgs.push('about:blank');
+  const proc = spawn(chrome, chromeArgs);
   const port = await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('Headless Chrome did not start within 20s')), 20000);
     proc.stderr.on('data', (b) => {

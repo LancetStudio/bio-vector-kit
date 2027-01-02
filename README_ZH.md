@@ -65,18 +65,23 @@ biofig setup
 /plugin install bio-vector-kit@bio-vector-kit
 ```
 
-### 方式 3：通过 npm 从 GitHub 安装全局命令
+### 方式 3：Google Gemini CLI 官方扩展（1 条命令）
+```bash
+gemini extensions install https://github.com/LancetStudio/bio-vector-kit
+```
+
+### 方式 4：通过 npm 从 GitHub 安装全局命令
 ```bash
 npm install -g github:LancetStudio/bio-vector-kit
 biofig doctor
 ```
 
-### 方式 4：Agent Skills 标准 CLI（`skills.sh`）
+### 方式 5：Agent Skills 标准 CLI（`skills.sh`）
 ```bash
 npx skills add LancetStudio/bio-vector-kit
 ```
 
-### 方式 5：克隆仓库免安装直接跑
+### 方式 6：克隆仓库免安装直接跑
 ```bash
 git clone https://github.com/LancetStudio/bio-vector-kit.git
 cd bio-vector-kit
@@ -86,7 +91,17 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 
 ---
 
-## 接入你的 AI 工具
+## 全生态 AI 客户端接入矩阵（本地 + 云端）
+
+| AI 平台 | 接入形态 | 怎么装 |
+| :--- | :--- | :--- |
+| **Claude Code** | 官方插件市场（`.claude-plugin/`） | `/plugin marketplace add LancetStudio/bio-vector-kit` |
+| **Google Gemini CLI** | 官方扩展（`gemini-extension.json`） | `gemini extensions install https://github.com/LancetStudio/bio-vector-kit` |
+| **OpenAI Codex CLI** | 本地 stdio MCP + `skills/` | `biofig setup` 或 `codex mcp add` |
+| **Cursor / VS Code / Windsurf / Claude Desktop / T3 Code / Antigravity** | 本地 stdio MCP（`server.json` / `smithery.yaml`） | `biofig setup` 或贴入下方 MCP JSON |
+| **ChatGPT（Custom GPT Actions / Connectors）** | 远程 OpenAPI 3.1（`/openapi.json`）或 HTTP MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
+| **Claude.ai（网页 / 手机 App）** | 远程 Streamable HTTP MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
+| **Dify / Coze / FastGPT / n8n** | 导入 `/openapi.json` 或远程 MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
 
 <details open>
 <summary><b>Claude Code</b></summary>
@@ -128,6 +143,29 @@ codex mcp add bio-vector-kit -- node --use-env-proxy /你的路径/bio-vector-ki
   }
 }
 ```
+</details>
+
+<details>
+<summary><b>云端 AI：ChatGPT Actions、Claude.ai 网页/手机版、Dify、Coze、n8n（远程 HTTP MCP + OpenAPI + Docker）</b></summary>
+
+在自己的服务器或局域网主机上一行启动内置远程服务（零第三方 npm 依赖）：
+
+```bash
+# 方式 A：Node 直接启动
+BIO_VECTOR_API_KEY="your-secret-token" \
+PUBLIC_BASE_URL="https://biofig.yourdomain.com" \
+node ./bin/biofig.mjs serve --host 0.0.0.0 --port 3845
+
+# 方式 B：Docker Compose 一键部署（自带 Chromium 与字体库）
+BIO_VECTOR_API_KEY="your-secret-token" \
+PUBLIC_BASE_URL="https://biofig.yourdomain.com" \
+docker compose up -d
+```
+
+服务提供两个标准接入地址：
+- **Remote Streamable HTTP MCP**（接入 Claude.ai、ChatGPT Connectors、Cursor Remote MCP、n8n）：`https://biofig.yourdomain.com/mcp`
+- **OpenAPI 3.1 Schema**（直接导入 ChatGPT Custom GPT Actions、Dify、Coze、FastGPT）：`https://biofig.yourdomain.com/openapi.json`
+- **安全隔离**：远程模式支持 `BIO_VECTOR_API_KEY` 鉴权，严禁远程读取服务器任意路径（`figPath`/`outDir`），自动关闭本地 Illustrator 工具，并定时清理过期渲染文件。
 </details>
 
 ---

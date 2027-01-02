@@ -30,6 +30,7 @@ import { renderContactSheet } from '../src/contact-sheet.mjs';
 import { renderFigure } from '../src/render-bridge.mjs';
 import { openInIllustrator } from '../src/illustrator-bridge.mjs';
 import { runDoctor, runSetup } from '../src/setup.mjs';
+import { startHttpServer } from '../src/http-server.mjs';
 import { syncAssets } from '../src/sync/index.mjs';
 import { findSchematicFoundation, getDataHome } from '../src/paths.mjs';
 
@@ -72,7 +73,10 @@ Commands:
   biofig render <fig.mjs> [--out dir] [--dpi N] Render true-vector SVG, PDF, 600 DPI PNG + QA check
   biofig pack-mirror <out.tar.gz>               Pack local normalized assets + catalog for private R2/S3 mirror
   biofig open-ai <figure.svg>                   Open SVG as native editable layers in macOS Adobe Illustrator
-  biofig mcp                                    Run standard stdio MCP server
+  biofig mcp                                    Run standard stdio MCP server (local AI clients)
+  biofig serve [--port 3845] [--host 127.0.0.1] [--public-url URL]
+                                                Run Remote Streamable HTTP MCP + OpenAPI 3.1 server
+                                                (ChatGPT Actions, Claude.ai, Dify, Coze, n8n)
 `);
   process.exit(0);
 }
@@ -80,6 +84,16 @@ Commands:
 try {
   if (cmd === 'mcp') {
     await import('../src/mcp-server.mjs');
+  } else if (cmd === 'serve') {
+    const port = flags.port ? Number(flags.port) : Number(process.env.PORT || 3845);
+    const host = typeof flags.host === 'string' ? flags.host : (process.env.HOST || '127.0.0.1');
+    const publicUrl = typeof flags['public-url'] === 'string' ? flags['public-url'] : (process.env.PUBLIC_BASE_URL || '');
+    const apiKey = typeof flags['api-key'] === 'string' ? flags['api-key'] : (process.env.BIO_VECTOR_API_KEY || '');
+    const started = await startHttpServer({ host, port, publicUrl, apiKey });
+    console.error(`[bio-vector-kit] Streamable HTTP MCP + OpenAPI 3.1 server listening on http://${started.host}:${started.port}`);
+    console.error(`  MCP endpoint:     http://${started.host}:${started.port}/mcp`);
+    console.error(`  OpenAPI 3.1 spec: http://${started.host}:${started.port}/openapi.json`);
+    if (!apiKey) console.error('  Warning: BIO_VECTOR_API_KEY is unset (recommended when exposing beyond localhost).');
   } else if (cmd === 'doctor') {
     const res = runDoctor();
     console.log(JSON.stringify(res, null, 2));

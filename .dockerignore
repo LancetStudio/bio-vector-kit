@@ -1,0 +1,9 @@
+.git
+.github
+docs/assets
+out
+tmp
+*.log
+.DS_Store
+node_modules
+.env

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.LancetStudio/bio-vector-kit",
+  "title": "bio-vector-kit",
+  "description": "Zero-dependency BioRender-grade true-vector scientific illustration MCP server powered by 9,078 open-source biomedical SVGs (Bioicons, TogoTV, Reactome, NIH/NIAID BioArt).",
+  "repository": {
+    "url": "https://github.com/LancetStudio/bio-vector-kit",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@lancetstudio/bio-vector-kit",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BIO_VECTOR_HOME",
+          "description": "Optional custom local cache directory for lazy-fetched SVGs (defaults to ~/.bio-vector-kit).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

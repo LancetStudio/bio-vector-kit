@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { normalizeSvg, scopeSvgIds } from '../src/svg-normalize.mjs';
 import { recolorSvg } from '../src/svg-recolor.mjs';
+import { startHttpServer } from '../src/http-server.mjs';
 import { PKG_ROOT } from '../src/paths.mjs';
 
 // 1. SVG normalization & viewBox inference
@@ -81,4 +82,57 @@ await new Promise((resolve, reject) => {
   setTimeout(() => { proc.kill(); reject(new Error('MCP smoke test timed out')); }, 10000);
 });
 
-console.log('ALL SMOKE & MCP PROTOCOL TESTS PASSED');
+// 5. Remote Streamable HTTP MCP + OpenAPI 3.1 + Auth & Security Boundary Tests
+const httpSrv = await startHttpServer({ host: '127.0.0.1', port: 0, apiKey: 'test-token-123' });
+try {
+  const base = `http://127.0.0.1:${httpSrv.port}`;
+  const health = await (await fetch(`${base}/health`)).json();
+  assert.equal(health.ok, true);
+
+  const spec = await (await fetch(`${base}/openapi.json`)).json();
+  assert.equal(spec.openapi, '3.1.0');
+  assert.ok(spec.paths['/api/search'] && spec.paths['/api/render']);
+
+  // Unauthenticated access must fail with 401
+  const unauth = await fetch(`${base}/api/stats`);
+  assert.equal(unauth.status, 401);
+
+  const headers = { Authorization: 'Bearer test-token-123', 'Content-Type': 'application/json' };
+  const statsRes = await (await fetch(`${base}/api/stats`, { headers })).json();
+  assert.ok(statsRes.stats.total >= 9000, 'Expected bundled 9,000+ asset catalog in remote stats');
+
+  const searchRes = await (await fetch(`${base}/api/search?query=macrophage&limit=3`, { headers })).json();
+  assert.ok(searchRes.returned >= 1);
+
+  // Streamable HTTP MCP tools/list must hide local-only bio_open_illustrator
+  const mcpList = await (await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/list' }),
+  })).json();
+  const remoteNames = mcpList.result.tools.map((t) => t.name);
+  assert.ok(remoteNames.includes('bio_search_assets'));
+  assert.ok(remoteNames.includes('bio_render_figure'));
+  assert.ok(!remoteNames.includes('bio_open_illustrator'), 'Local macOS Illustrator tool must not be exposed remotely');
+
+  // Security boundary: arbitrary figPath read must be blocked in remote mode
+  const blocked = await (await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 11,
+      method: 'tools/call',
+      params: { name: 'bio_render_figure', arguments: { figPath: '/etc/passwd' } },
+    }),
+  })).json();
+  assert.equal(blocked.result.isError, true, 'Remote figPath access must be rejected');
+
+  // Path traversal on /files/ must be rejected
+  const trav = await fetch(`${base}/files/..%2F..%2Fetc/passwd`);
+  assert.ok(trav.status === 400 || trav.status === 404);
+} finally {
+  await httpSrv.close();
+}
+
+console.log('ALL SMOKE, STDIO MCP, HTTP MCP & SECURITY TESTS PASSED');

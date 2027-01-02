@@ -1,0 +1,22 @@
+services:
+  bio-vector-kit:
+    build: .
+    container_name: bio-vector-kit
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3845}:3845"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3845"
+      # Set your public HTTPS domain when exposing to ChatGPT Actions / Claude.ai / Dify / Coze:
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://127.0.0.1:3845}"
+      # Strongly recommended when exposing beyond localhost:
+      BIO_VECTOR_API_KEY: "${BIO_VECTOR_API_KEY:-}"
+      BIO_VECTOR_JOB_TTL_MINUTES: "${BIO_VECTOR_JOB_TTL_MINUTES:-120}"
+      HTTPS_PROXY: "${HTTPS_PROXY:-}"
+      HTTP_PROXY: "${HTTP_PROXY:-}"
+    volumes:
+      - bio_vector_cache:/data/cache
+
+volumes:
+  bio_vector_cache:

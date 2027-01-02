@@ -66,18 +66,23 @@ biofig setup
 /plugin install bio-vector-kit@bio-vector-kit
 ```
 
-### Option 3 — Install Globally via npm from GitHub
+### Option 3 — Google Gemini CLI Official Extension (1 Command)
+```bash
+gemini extensions install https://github.com/LancetStudio/bio-vector-kit
+```
+
+### Option 4 — Install Globally via npm from GitHub
 ```bash
 npm install -g github:LancetStudio/bio-vector-kit
 biofig doctor
 ```
 
-### Option 4 — Agent Skills CLI (`skills.sh`)
+### Option 5 — Agent Skills CLI (`skills.sh`)
 ```bash
 npx skills add LancetStudio/bio-vector-kit
 ```
 
-### Option 5 — Clone & Run Directly (Zero Install)
+### Option 6 — Clone & Run Directly (Zero Install)
 ```bash
 git clone https://github.com/LancetStudio/bio-vector-kit.git
 cd bio-vector-kit
@@ -87,7 +92,17 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 
 ---
 
-## Connect to Your AI Client
+## Connect to Any AI Client (Local & Cloud)
+
+| AI Platform | Integration Mode | Setup |
+| :--- | :--- | :--- |
+| **Claude Code** | Official Plugin Marketplace (`.claude-plugin/`) | `/plugin marketplace add LancetStudio/bio-vector-kit` |
+| **Google Gemini CLI** | Official Extension (`gemini-extension.json`) | `gemini extensions install https://github.com/LancetStudio/bio-vector-kit` |
+| **OpenAI Codex CLI** | Local stdio MCP + `skills/` | `biofig setup` or `codex mcp add` |
+| **Cursor / VS Code / Windsurf / Claude Desktop / T3 Code / Antigravity** | Local stdio MCP (`server.json` / `smithery.yaml`) | `biofig setup` or paste MCP JSON below |
+| **ChatGPT (Custom GPT Actions / Connectors)** | Remote OpenAPI 3.1 (`/openapi.json`) or Streamable HTTP MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
+| **Claude.ai (Web / Mobile)** | Remote Streamable HTTP MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
+| **Dify / Coze / FastGPT / n8n** | Import `/openapi.json` or Remote MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
 
 <details open>
 <summary><b>Claude Code CLI</b></summary>
@@ -129,6 +144,29 @@ Add to your MCP config (`~/.cursor/mcp.json`, `claude_desktop_config.json`, or y
   }
 }
 ```
+</details>
+
+<details>
+<summary><b>Cloud AI: ChatGPT Actions, Claude.ai Web/Mobile, Dify, Coze &amp; n8n (Remote HTTP MCP + OpenAPI + Docker)</b></summary>
+
+Run the built-in zero-dependency Streamable HTTP MCP & OpenAPI 3.1 server on your own server/VPS:
+
+```bash
+# Direct Node.js
+BIO_VECTOR_API_KEY="your-secret-token" \
+PUBLIC_BASE_URL="https://biofig.yourdomain.com" \
+node ./bin/biofig.mjs serve --host 0.0.0.0 --port 3845
+
+# Or one-command Docker Compose (includes Chromium + fonts)
+BIO_VECTOR_API_KEY="your-secret-token" \
+PUBLIC_BASE_URL="https://biofig.yourdomain.com" \
+docker compose up -d
+```
+
+Endpoints exposed:
+- **Remote Streamable HTTP MCP** (Claude.ai, ChatGPT Connectors, Cursor Remote MCP, n8n): `https://biofig.yourdomain.com/mcp`
+- **OpenAPI 3.1 Schema** (import directly into ChatGPT Custom GPT Actions, Dify, Coze, FastGPT): `https://biofig.yourdomain.com/openapi.json`
+- **Security**: Remote mode enforces Bearer/`X-API-Key` auth (when `BIO_VECTOR_API_KEY` is set), blocks local filesystem paths (`figPath`/`outDir`), disables macOS Illustrator tools, and auto-expires rendered artifacts after `BIO_VECTOR_JOB_TTL_MINUTES` (default 120 min).
 </details>
 
 ---
