@@ -69,19 +69,20 @@ export default async function draw(F, L) {
 }
 ```
 
-### Step 4 — Render, Run Automated QA, and Visually Inspect Every Pixel
+### Step 4 — Render, Run Automated QA, and Visually Inspect Every Pixel (Anti-AI-Slop Gate)
 - Call `bio_render_figure` (with `figPath` or inline `code`, `outDir`, `dpi: 600`).
 - Verify `qa.passed === true` (zero overlapping labels, zero clipped text, readable font sizes ≥ 5 pt).
-- **Mandatory visual check**: inspect the rendered `.png` and verify:
-  - Biological topology is accurate (transmembrane proteins actually span the bilayer; antibody Fab arms point toward their target; inhibitory T-bars vs activation arrows are correct).
-  - Palette harmony looks like one cohesive BioRender / *Nature Reviews* figure (re-tune `tint` or `strength` on any outlier asset).
-  - Zero cramped text, zero label collisions over artwork, generous whitespace.
+- **Mandatory visual & journal-craft audit**: inspect the rendered `.png` and reject any "AI-slop infographic" look:
+  - **Restraint over decoration**: Clean white (`#FFFFFF`) canvas, ultra-light muted panel backgrounds with thin `0.6–0.9 pt` hairlines, generous negative space (≥ 25–35% open canvas), and at most 2–3 muted semantic accents. Never add marketing-poster gimmicks (rainbow pills, glowing gradients, decorative background grids, dark banner headers/footers, heavy drop shadows on text boxes, or cluttered bento cards).
+  - **Biological topology**: Transmembrane proteins actually span the bilayer; antibody Fab arms point toward their target; inhibitory T-bars vs activation arrows are biologically accurate; genes/mRNA follow standard italics and proper superscripts/subscripts (`CD8^{+}`, `Ca^{2+}`, `IFN-γ`).
+  - **Asset cohesion**: All placed SVGs share unified line weight and journal shading (re-tune `palette`, `tint`, or `strength` on any outlier asset; never mix rough wireframes with shaded 2.5D art unintentionally).
+  - **Typography clarity**: Zero cramped text, zero label collisions over artwork, effortless readability even at thumbnail size.
 - Fix any visual blemishes in code and re-render until spotless.
 
 ### Step 5 — Deliver Clean Watermark-Free Artwork + Suggested Manuscript Mention
 - **Keep the canvas 100% clean**: NEVER draw footers, watermarks, URLs, or software/asset attribution lines inside the figure canvas itself. The output `.svg`/`.pdf`/`.png` must contain ONLY the scientific illustration.
 - Deliver the self-contained `.svg`, print-ready `.pdf`, and 600 DPI `.png`.
-- In your text reply alongside the delivered files, politely share the ready-to-copy `citationSuggestion` from `manifest.json` (and required upstream asset attributions such as DBCLS TogoTV / Reactome / Servier CC BY 4.0) so the user can mention `bio-vector-kit` and open-access asset sources in their manuscript's **Methods**, **Figure Legend**, or **Acknowledgements** if publishing.
+- In your text reply alongside the delivered files, politely share the ready-to-copy `citationSuggestion` from `manifest.json` (includes Zenodo DOI `10.5281/zenodo.25887985`, plus required upstream asset attributions such as DBCLS TogoTV / Reactome / Servier CC BY 4.0) so the user can mention `bio-vector-kit` and open-access asset sources in their manuscript's **Methods**, **Figure Legend**, or **Acknowledgements** if publishing.
 - When the user wants manual drag-and-drop finishing on macOS, call `bio_open_illustrator` to open the `.svg` directly in Adobe Illustrator as native editable vector layers and live text.
 
 ## Licensing & Privacy Discipline
