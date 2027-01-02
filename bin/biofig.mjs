@@ -12,11 +12,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-// Automatically enable Node 24 built-in env proxy support for fetch() when user has HTTP(S)_PROXY set
+// Automatically enable built-in env proxy support for fetch() ONLY when supported by the running Node binary
+// (Node >= 22.21.0 / >= 24.5.0) and an HTTP(S)_PROXY env var is set.
 if (
   (process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy) &&
   process.env.NODE_USE_ENV_PROXY !== '1' &&
-  !process.execArgv.includes('--use-env-proxy')
+  !process.execArgv.includes('--use-env-proxy') &&
+  process.allowedNodeEnvironmentFlags?.has('--use-env-proxy')
 ) {
   const res = spawnSync(process.execPath, ['--use-env-proxy', ...process.argv.slice(1)], {
     stdio: 'inherit',
@@ -182,7 +184,7 @@ try {
       standalone: Boolean(flags.standalone),
     });
     console.log(JSON.stringify(res, null, 2));
-    process.exit(0);
+    process.exitCode = 0;
   } else if (cmd === 'pack-mirror') {
     const outTar = resolve(pos[1] || 'bio-vector-assets-mirror.tar.gz');
     const home = getDataHome();
@@ -197,5 +199,5 @@ try {
   }
 } catch (err) {
   console.error(err?.stack || String(err));
-  process.exit(1);
+  process.exitCode = 1;
 }

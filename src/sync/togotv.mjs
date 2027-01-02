@@ -108,19 +108,36 @@ export async function syncTogoTV({ limit = 0, concurrency = 24, indexOnly = fals
     writeFileSync(indexCache, html, 'utf8');
   }
 
-  const svgFiles = [...new Set([...html.matchAll(/href="([^"]+\.svg)"/gi)].map((m) => m[1]))];
+  const svgFiles = [...new Set([...html.matchAll(/href="([^"]+\.svg)"/gi)].map((m) => m[1]))].sort();
   log(`[togotv] Discovered ${svgFiles.length} official SVG illustrations.`);
   const target = limit > 0 ? svgFiles.slice(0, limit) : svgFiles;
 
+  // Pre-assign deterministic IDs sequentially before concurrent fetching
+  const seenIds = new Set();
+  const planned = target.map((fname) => {
+    const decoded = decodeURIComponent(fname);
+    const stem = decoded.replace(/\.svg$/i, '');
+    const cleanTitle = stem
+      .replace(/^\d{6,8}[_-]/, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .trim();
+    const cat = inferCategory(cleanTitle);
+    const nameSlug = slugify(cleanTitle || stem) || slugify(stem);
+    let id = `togotv/${cat}/${nameSlug}`;
+    let n = 2;
+    while (seenIds.has(id)) id = `togotv/${cat}/${nameSlug}-${n++}`;
+    seenIds.add(id);
+    return { fname, decoded, stem, cleanTitle, cat, id };
+  });
+
   let downloaded = 0;
   let cached = 0;
-  const seenIds = new Set();
 
-  const records = await fetchPool(target, concurrency, async (fname) => {
-    const decoded = decodeURIComponent(fname);
+  const records = await fetchPool(planned, concurrency, async ({ fname, decoded, stem, cleanTitle, cat, id }) => {
     const rawFile = join(rawDir, decoded.replace(/[/\\]/g, '_'));
     const remoteUrl = `${IMAGE_INDEX_URL}${fname}`;
-    let norm = { viewBox: { minX: 0, minY: 0, width: 100, height: 100 }, aspect: 1, hasRaster: false, bytes: 0, colors: [], svg: '' };
+    let norm = { viewBox: null, aspect: null, hasRaster: null, vectorStatus: 'unverified', bytes: 0, colors: [], svg: '' };
     if (!indexOnly) {
       let rawSvg;
       if (existsSync(rawFile)) {
@@ -128,7 +145,7 @@ export async function syncTogoTV({ limit = 0, concurrency = 24, indexOnly = fals
         cached++;
       } else {
         const res = await fetch(remoteUrl, {
-          headers: { 'User-Agent': 'bio-vector-kit/0.1' },
+          headers: { 'User-Agent': 'bio-vector-kit/0.3' },
         });
         if (!res.ok) return null;
         rawSvg = await res.text();
@@ -139,20 +156,6 @@ export async function syncTogoTV({ limit = 0, concurrency = 24, indexOnly = fals
       }
       norm = normalizeSvg(rawSvg);
     }
-
-    const stem = decoded.replace(/\.svg$/i, '');
-    const cleanTitle = stem
-      .replace(/^\d{6,8}[_-]/, '')
-      .replace(/[_-]+/g, ' ')
-      .replace(/([a-z])([A-Z])/g, '$1 $2')
-      .trim();
-    const cat = inferCategory(cleanTitle);
-    const nameSlug = slugify(cleanTitle || stem) || slugify(stem);
-
-    let id = `togotv/${cat}/${nameSlug}`;
-    let n = 2;
-    while (seenIds.has(id)) id = `togotv/${cat}/${nameSlug}-${n++}`;
-    seenIds.add(id);
 
     const outFile = `${id.split('/').pop()}.svg`;
     if (!indexOnly) {
@@ -179,9 +182,10 @@ export async function syncTogoTV({ limit = 0, concurrency = 24, indexOnly = fals
       attribution: '© DBCLS TogoTV / CC-BY-4.0',
       file: `togotv/${cat}/${outFile}`,
       remoteUrl,
-      viewBox: [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height],
+      viewBox: norm.viewBox ? [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height] : null,
       aspect: norm.aspect,
       hasRaster: norm.hasRaster,
+      vectorStatus: norm.vectorStatus,
       bytes: norm.bytes,
       colors: norm.colors.slice(0, 8),
       tags: [...tags].filter((t) => t.length >= 2),

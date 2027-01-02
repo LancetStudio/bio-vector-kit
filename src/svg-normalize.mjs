@@ -1,7 +1,7 @@
-// Pure-Node SVG sanitizer, viewBox normalizer, and ID namespace isolator.
+// Pure-Node SVG sanitizer, viewBox normalizer, and CSS/ID namespace isolator.
 // Guarantees that arbitrary open-source SVGs (Bioicons, TogoTV, Reactome, NIAID, Servier)
-// can be safely embedded into a composite figure without ID collisions, broken viewBoxes,
-// script injection, or oversized metadata bloat.
+// can be safely embedded into a composite figure without ID collisions, CSS selector leaks,
+// broken self-closing roots, script/foreignObject injection, or external resource SSRF.
 
 const UNIT_TO_PX = {
   '': 1,
@@ -59,22 +59,36 @@ export function stripDefaultSvgPrefix(svgText) {
 }
 
 /**
- * Clean raw SVG markup for clean storage and embedding.
- * Preserves all vector paths, gradients, clips, and filters while stripping editor bloat.
+ * Clean raw SVG markup for safe storage and embedding.
+ * Preserves all vector paths, gradients, clips, and filters while stripping active content,
+ * external URL references, and editor bloat.
  */
 export function normalizeSvg(rawSvg) {
   let s = stripDefaultSvgPrefix(rawSvg);
-  // Strip BOM, XML declaration, DOCTYPE, comments, editor metadata, scripts
+  // Strip BOM, XML declaration, DOCTYPE (prevents DTD/entity tricks), comments, editor metadata
   s = s.replace(/^\uFEFF/, '');
   s = s.replace(/<\?xml[\s\S]*?\?>/gi, '');
-  s = s.replace(/<!DOCTYPE[\s\S]*?>/gi, '');
+  s = s.replace(/<!DOCTYPE[\s\S]*?(?:\[[\s\S]*?\]\s*)?>/gi, '');
   s = s.replace(/<!--[\s\S]*?-->/g, '');
-  s = s.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+  // Strip active / unsafe elements
+  s = s.replace(/<(script|foreignObject|iframe|object|embed|applet)\b[\s\S]*?<\/\1>/gi, '');
+  s = s.replace(/<(script|foreignObject|iframe|object|embed|applet)\b[^>]*\/>/gi, '');
+  // Strip editor bloat
   s = s.replace(/<metadata\b[\s\S]*?<\/metadata>/gi, '');
   s = s.replace(/<sodipodi:namedview\b[\s\S]*?(?:\/>|<\/sodipodi:namedview>)/gi, '');
   s = s.replace(/<i:pgf\b[\s\S]*?<\/i:pgf>/gi, '');
-  // Remove inline event handlers (security hygiene)
-  s = s.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+  // Strip inline event handlers (quoted or unquoted)
+  s = s.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  // Strip javascript:/vbscript: URIs and external http(s):// image/href references
+  s = s.replace(/\b((?:xlink:)?href)\s*=\s*(["'])\s*(?:javascript|vbscript|file):[^"']*\2/gi, '');
+  s = s.replace(/<image\b[^>]*\b(?:xlink:)?href\s*=\s*["']\s*https?:\/\/[^"']*["'][^>]*\/?>(?:<\/image>)?/gi, '');
+  // Strip CSS @import and external url(http...) inside <style> blocks
+  s = s.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (_full, attrs, css) => {
+    const cleanCss = css
+      .replace(/@import\b[^;]*;?/gi, '')
+      .replace(/url\(\s*["']?\s*(?:https?:|javascript:|vbscript:|file:)[^)]*\)/gi, 'none');
+    return `<style${attrs}>${cleanCss}</style>`;
+  });
 
   const svgStart = s.search(/<svg\b/i);
   if (svgStart > 0) s = s.slice(svgStart);
@@ -84,16 +98,16 @@ export function normalizeSvg(rawSvg) {
   const vb = extractViewBox(s);
   const vbStr = `${+vb.minX.toFixed(3)} ${+vb.minY.toFixed(3)} ${+vb.width.toFixed(3)} ${+vb.height.toFixed(3)}`;
 
-  // Ensure root <svg> has viewBox and clean xmlns
-  s = s.replace(/<svg\b([^>]*)>/i, (_full, attrs) => {
-    let a = attrs;
+  // Ensure root <svg> has viewBox and clean xmlns — safely expanding self-closing `<svg .../>` roots
+  s = s.replace(/<svg\b([^>]*?)(\/?)>/i, (_full, attrs, selfClose) => {
+    let a = attrs.trimEnd();
     if (!/\bxmlns\s*=/i.test(a)) a += ' xmlns="http://www.w3.org/2000/svg"';
     if (/\bviewBox\s*=/i.test(a)) {
       a = a.replace(/\bviewBox\s*=\s*["'][^"']*["']/i, `viewBox="${vbStr}"`);
     } else {
       a += ` viewBox="${vbStr}"`;
     }
-    return `<svg${a}>`;
+    return selfClose ? `<svg${a}></svg>` : `<svg${a}>`;
   });
 
   // Detect embedded raster images so the catalog can flag pure-vector vs hybrid assets
@@ -113,21 +127,63 @@ export function normalizeSvg(rawSvg) {
     viewBox: vb,
     aspect: +(vb.width / vb.height).toFixed(4),
     hasRaster,
+    vectorStatus: hasRaster ? 'hybrid' : 'verified-vector',
     colors: [...colorSet],
     bytes: Buffer.byteLength(s.trim(), 'utf8'),
   };
 }
 
+function scopeCssSelectorList(selectorList, prefix, ids, classes) {
+  const esc = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rootSel = `#${prefix}_root`;
+  return selectorList
+    .split(',')
+    .map((rawSel) => {
+      let sel = rawSel.trim();
+      if (!sel) return sel;
+      // Rewrite class selectors
+      if (classes.size > 0) {
+        const sortedCls = [...classes].sort((a, b) => b.length - a.length);
+        for (const c of sortedCls) {
+          sel = sel.replace(new RegExp(`\\.${esc(c)}(?![\\w-])`, 'g'), `.${prefix}_${c}`);
+        }
+      }
+      // Rewrite #id selectors
+      if (ids.size > 0) {
+        const sortedIds = [...ids].sort((a, b) => b.length - a.length);
+        for (const oldId of sortedIds) {
+          sel = sel.replace(new RegExp(`#${esc(oldId)}(?![\\w-])`, 'g'), `#${prefix}_${oldId}`);
+        }
+      }
+      // Prefix bare element / universal selectors (e.g. `path`, `rect`, `g`, `*`) with `#prefix_root`
+      // so styles from one SVG never leak globally onto other icons or procedural arrows.
+      if (!sel.startsWith(rootSel) && !sel.startsWith('@')) {
+        // If selector already starts with a scoped class or scoped id, keep it lightweight;
+        // otherwise scope under #prefix_root.
+        const startsWithScoped = sel.startsWith(`.${prefix}_`) || sel.startsWith(`#${prefix}_`);
+        if (!startsWithScoped) {
+          sel = sel.replace(/^svg(?![\w-])/i, rootSel);
+          if (!sel.startsWith(rootSel)) {
+            sel = `${rootSel} ${sel}`;
+          }
+        }
+      }
+      return sel;
+    })
+    .join(', ');
+}
+
 /**
- * Prefix every `id`, `url(#id)`, `href="#id"`, `xlink:href="#id"`, AND `<style>` CSS class
- * (`.cls-1`, `.st0`, etc.) inside an SVG so multiple Illustrator/Inkscape assets embedded in
- * the same composite document NEVER collide on IDs or CSS class selectors.
+ * Prefix every `id`, `url(#id)`, `href="#id"`, `xlink:href="#id"`, CSS `#id` selector,
+ * `<style>` CSS class (`.cls-1`, `.st0`), and bare element selector (`path`, `rect`, `g`)
+ * inside an SVG so multiple Illustrator/Inkscape assets embedded in the same composite
+ * document NEVER collide or leak styles.
  */
 export function scopeSvgIds(svgText, prefix) {
   let out = svgText;
   const esc = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  // 1. Scope all element IDs and references
+  // 1. Collect all element IDs
   const ids = new Set();
   const idRe = /\bid\s*=\s*["']([^"']+)["']/g;
   let m;
@@ -152,27 +208,34 @@ export function scopeSvgIds(svgText, prefix) {
     }
   }
 
-  // 2. Scope all CSS classes inside <style> blocks and class="..." attributes
+  // 2. Scope CSS selectors inside <style> blocks (classes, #ids, and bare type selectors)
   const classes = new Set();
   const styleBlockRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   while ((m = styleBlockRe.exec(out))) {
-    const css = m[1];
-    const clsRe = /\.([a-zA-Z_-][\w-]*)/g;
-    let cm;
-    while ((cm = clsRe.exec(css))) {
-      classes.add(cm[1]);
+    const css = m[1].replace(/\/\*[\s\S]*?\*\//g, '');
+    // Extract class names only from selector sections (outside {...} declaration bodies)
+    const ruleRe = /([^{}@]+)\{([^{}]*)\}/g;
+    let rm;
+    while ((rm = ruleRe.exec(css))) {
+      const selPart = rm[1];
+      const clsRe = /\.([a-zA-Z_-][\w-]*)/g;
+      let cm;
+      while ((cm = clsRe.exec(selPart))) {
+        classes.add(cm[1]);
+      }
     }
   }
-  if (classes.size > 0) {
-    const sortedCls = [...classes].sort((a, b) => b.length - a.length);
-    out = out.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (_full, attrs, css) => {
-      let nextCss = css;
-      for (const c of sortedCls) {
-        const e = esc(c);
-        nextCss = nextCss.replace(new RegExp(`\\.${e}(?![\\w-])`, 'g'), `.${prefix}_${c}`);
-      }
-      return `<style${attrs}>${nextCss}</style>`;
+
+  out = out.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (_full, attrs, css) => {
+    const cleanCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const rewritten = cleanCss.replace(/([^{}@]+)(\{[^{}]*\})/g, (_rm, selPart, declBlock) => {
+      const scopedSel = scopeCssSelectorList(selPart, prefix, ids, classes);
+      return `${scopedSel}${declBlock}`;
     });
+    return `<style${attrs}>${rewritten}</style>`;
+  });
+
+  if (classes.size > 0) {
     out = out.replace(/\bclass\s*=\s*(["'])([^"']+)\1/gi, (_full, q, val) => {
       const mapped = val
         .trim()

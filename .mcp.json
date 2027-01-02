@@ -3,7 +3,6 @@
     "bio-vector-kit": {
       "command": "node",
       "args": [
-        "--use-env-proxy",
         "${CLAUDE_PLUGIN_ROOT}/src/mcp-server.mjs"
       ]
     }

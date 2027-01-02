@@ -1,6 +1,6 @@
 {
   "name": "bio-vector-kit",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "mcpName": "io.github.LancetStudio/bio-vector-kit",
   "description": "Zero-dependency AI-native BioRender-grade true-vector scientific illustration MCP server (stdio + Streamable HTTP/OpenAPI), Agent Skill, and 9,078 open biomedical SVG composer.",
   "type": "module",
@@ -43,8 +43,8 @@
     "./http": "./src/http-server.mjs"
   },
   "scripts": {
-    "mcp": "node --use-env-proxy ./src/mcp-server.mjs",
-    "serve": "node --use-env-proxy ./src/http-server.mjs",
+    "mcp": "node ./src/mcp-server.mjs",
+    "serve": "node ./bin/biofig.mjs serve",
     "sync": "node ./bin/biofig.mjs sync",
     "doctor": "node ./bin/biofig.mjs doctor",
     "test": "node ./test/smoke.mjs"

@@ -498,7 +498,13 @@ export function dna(parent, x0, x1, cy, opts = {}) {
   const toPath = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
   el(g, 'path', { d: toPath(p2), fill: 'none', stroke: c2, 'stroke-width': w, 'stroke-linecap': 'round' });
   el(g, 'path', { d: toPath(p1), fill: 'none', stroke: c1, 'stroke-width': w, 'stroke-linecap': 'round' });
-  return { node: g, ports: { left: [x0, cy], right: [x1, cy], center: [(x0 + x1) / 2, cy] } };
+  const rotDna = (px, py) => {
+    if (!opts.angle) return [px, py];
+    const rad = (opts.angle * Math.PI) / 180;
+    const dx = px - x0, dy = py - cy;
+    return [+(x0 + dx * Math.cos(rad) - dy * Math.sin(rad)).toFixed(3), +(cy + dx * Math.sin(rad) + dy * Math.cos(rad)).toFixed(3)];
+  };
+  return { node: g, ports: { left: [x0, cy], right: rotDna(x1, cy), center: rotDna((x0 + x1) / 2, cy) } };
 }
 
 /**
@@ -609,7 +615,12 @@ export function channel(parent, cx, cy, opts = {}) {
     rect(g, sx, cy - h / 2, staveW, h, { r: staveW / 2, fill, stroke, width: 0.55 });
   }
   rect(g, cx - w * 0.16, cy - h * 0.44, w * 0.32, h * 0.88, { r: 1, fill: lumen, opacity: 0.88 });
-  return { node: g, ports: { center: [cx, cy], top: [cx, cy - h / 2], bottom: [cx, cy + h / 2], left: [cx - w / 2, cy], right: [cx + w / 2, cy] } };
+  const rotCh = (dx, dy) => {
+    if (!opts.rotate) return [cx + dx, cy + dy];
+    const rad = (opts.rotate * Math.PI) / 180;
+    return [+(cx + dx * Math.cos(rad) - dy * Math.sin(rad)).toFixed(3), +(cy + dx * Math.sin(rad) + dy * Math.cos(rad)).toFixed(3)];
+  };
+  return { node: g, ports: { center: [cx, cy], top: rotCh(0, -h / 2), bottom: rotCh(0, h / 2), left: rotCh(-w / 2, 0), right: rotCh(w / 2, 0) } };
 }
 
 /**
@@ -621,7 +632,7 @@ export function ptmTag(parent, cx, cy, label = 'P', opts = {}) {
   const stroke = opts.stroke ?? '#8F2420';
   const g = el(parent, 'g', { 'data-part': 'ptm' });
   circle(g, cx, cy, r, { fill, stroke, width: 0.6 });
-  text(g, cx, cy, label, { size: opts.size ?? r * 1.15, weight: 'bold', color: opts.color ?? '#FFFFFF', anchor: 'middle', valign: 'middle' });
+  text(g, cx, cy, label, { size: opts.size ?? Math.max(5, +(r * 1.15).toFixed(2)), weight: 'bold', color: opts.color ?? '#FFFFFF', anchor: 'middle', valign: 'middle' });
   return { node: g, ports: { center: [cx, cy], top: [cx, cy - r], bottom: [cx, cy + r], left: [cx - r, cy], right: [cx + r, cy] } };
 }
 
@@ -694,12 +705,17 @@ export function manifest(F) {
     return { text: t.textContent, size: Number(t.getAttribute('font-size') || 0), bbox: { x: b.x, y: b.y, w: b.width, h: b.height } };
   });
   const assets = [...F.svg.querySelectorAll('[data-bio-asset]')].map((g) => g.getAttribute('data-bio-asset'));
+  const strokes = [...new Set(
+    [...F.svg.querySelectorAll('[stroke-width]')]
+      .map((el) => Number(el.getAttribute('stroke-width')))
+      .filter((n) => Number.isFinite(n) && n > 0)
+  )].sort((a, b) => a - b);
   return {
     name: F.name,
     widthMM: F.widthMM,
     heightMM: F.heightMM,
     texts,
     assets,
-    strokes: [],
+    strokes,
   };
 }

@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY package.json LICENSE README.md ./
+COPY package.json LICENSE NOTICE TRADEMARKS.md ASSETS_COMPLIANCE.md README.md ./
 COPY bin ./bin
 COPY src ./src
 COPY palettes ./palettes

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,8 +57,35 @@ export function findSchematicFoundation() {
   return null;
 }
 
+function isFileSafe(p) {
+  try {
+    return existsSync(p) && statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function findPlaywrightChromium() {
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  if (!base || !existsSync(base)) return [];
+  const hits = [];
+  try {
+    for (const ent of readdirSync(base, { withFileTypes: true })) {
+      if (!ent.isDirectory() || !ent.name.startsWith('chromium')) continue;
+      const dir = join(base, ent.name);
+      hits.push(
+        join(dir, 'chrome-linux', 'chrome'),
+        join(dir, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'),
+        join(dir, 'chrome-win', 'chrome.exe'),
+        join(dir, 'chrome-headless-shell-linux64', 'chrome-headless-shell')
+      );
+    }
+  } catch {}
+  return hits;
+}
+
 export function findChrome() {
-  if (process.env.CHROME && existsSync(process.env.CHROME)) return process.env.CHROME;
+  if (process.env.CHROME && isFileSafe(process.env.CHROME)) return process.env.CHROME;
   const pf = [
     process.env.PROGRAMFILES,
     process.env['PROGRAMFILES(X86)'],
@@ -75,27 +102,16 @@ export function findChrome() {
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    ...(process.env.PLAYWRIGHT_BROWSERS_PATH
-      ? [`${process.env.PLAYWRIGHT_BROWSERS_PATH}/chromium`]
-      : []),
+    ...findPlaywrightChromium(),
   ];
-  const dirs = (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':');
-  for (const n of [
-    'google-chrome',
-    'google-chrome-stable',
-    'chromium',
-    'chromium-browser',
-    'microsoft-edge',
-  ]) {
+  const dirs = (process.env.PATH || '').split(process.platform === 'win32' ? ';' : ':').filter(Boolean);
+  const names = process.platform === 'win32'
+    ? ['chrome.exe', 'msedge.exe', 'chromium.exe']
+    : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'];
+  for (const n of names) {
     for (const d of dirs) cands.push(join(d, n));
   }
-  const hit = cands.find((c) => {
-    try {
-      return existsSync(c);
-    } catch {
-      return false;
-    }
-  });
+  const hit = cands.find((c) => isFileSafe(c));
   if (!hit) {
     throw new Error(
       'No Chromium browser found (Chrome, Chromium, or Edge). Install one or set CHROME=/path/to/chrome.'

@@ -26,7 +26,7 @@ function slugify(str) {
     .replace(/^-+|-+$/g, '');
 }
 
-export async function syncBioicons({ indexOnly = false, log = console.error } = {}) {
+export async function syncBioicons({ limit = 0, indexOnly = false, log = console.error } = {}) {
   const rawRepo = join(getRawDir(), 'bioicons-repo');
   const outRoot = join(getAssetsDir(), 'bioicons');
   mkdirSync(outRoot, { recursive: true });
@@ -76,7 +76,8 @@ export async function syncBioicons({ indexOnly = false, log = console.error } = 
     } catch {}
   }
 
-  const files = walkSvgs(iconsRoot);
+  const allFiles = walkSvgs(iconsRoot).sort();
+  const files = limit > 0 ? allFiles.slice(0, limit) : allFiles;
   log(`[bioicons] Normalizing ${files.length} SVG files...`);
 
   const records = [];
@@ -93,7 +94,7 @@ export async function syncBioicons({ indexOnly = false, log = console.error } = 
     const rawRelUrl = rel.split('/').map(encodeURIComponent).join('/');
     const remoteUrl = `https://cdn.jsdelivr.net/gh/duerrsimon/bioicons@main/static/icons/${rawRelUrl}`;
 
-    let norm = { viewBox: { minX: 0, minY: 0, width: 100, height: 100 }, aspect: 1, hasRaster: false, bytes: 0, colors: [], svg: '' };
+    let norm = { viewBox: null, aspect: null, hasRaster: null, vectorStatus: 'unverified', bytes: 0, colors: [], svg: '' };
     if (!indexOnly) {
       const rawText = readFileSync(file, 'utf8');
       if (!rawText.includes('<svg')) continue;
@@ -134,21 +135,24 @@ export async function syncBioicons({ indexOnly = false, log = console.error } = 
       for (const t of meta.tags) tags.add(String(t).toLowerCase());
     }
 
+    const licUpper = license.toUpperCase();
+    const licHuman = licUpper.replace(/^CC-BY-SA-/, 'CC BY-SA ').replace(/^CC-BY-/, 'CC BY ').replace(/^CC0$/, 'CC0');
     records.push({
       id,
       source: 'bioicons',
       name: humanName,
       category: category.replace(/_/g, ' '),
       author,
-      license: license.toUpperCase(),
+      license: licUpper,
       attribution: author === 'Servier'
-        ? 'Servier Medical Art (CC BY 3.0/4.0) via Bioicons'
-        : `${author} (${license.toUpperCase()}) via Bioicons`,
+        ? `Servier Medical Art (${licHuman}) via Bioicons`
+        : `${author} (${licHuman}) via Bioicons`,
       file: `bioicons/${destRel}`,
       remoteUrl,
-      viewBox: [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height],
+      viewBox: norm.viewBox ? [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height] : null,
       aspect: norm.aspect,
       hasRaster: norm.hasRaster,
+      vectorStatus: norm.vectorStatus,
       bytes: norm.bytes,
       colors: norm.colors.slice(0, 8),
       tags: [...tags].filter((t) => t.length >= 2),

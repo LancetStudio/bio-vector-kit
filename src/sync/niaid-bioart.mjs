@@ -75,8 +75,27 @@ export async function syncNiaidBioArt({ limit = 0, concurrency = 6, indexOnly = 
   }
 
   log(`[niaid-bioart] Found ${files.length} Public Domain SVG files.`);
-  const target = limit > 0 ? files.slice(0, limit) : files;
+  // Sort deterministically by canonical Wikimedia file title BEFORE assigning IDs
+  // so concurrent fetches never cause ID suffix drift across sync runs!
+  const sortedFiles = [...files].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+  const target = limit > 0 ? sortedFiles.slice(0, limit) : sortedFiles;
   const seenIds = new Set();
+  const planned = target.map((item) => {
+    const title = item.title.replace(/^File:/i, '');
+    const stem = title.replace(/\.svg$/i, '');
+    const cleanName = stem
+      .replace(/\s*\(NIH BioArt[^)]*\)\s*/gi, '')
+      .replace(/^BIOART[-_ ]?\d+[-_ ]?/i, '')
+      .replace(/[_-]+/g, ' ')
+      .trim();
+    const cat = inferCategory(cleanName || stem);
+    const nameSlug = slugify(cleanName || stem) || slugify(stem);
+    let id = `niaid-bioart/${cat}/${nameSlug}`;
+    let n = 2;
+    while (seenIds.has(id)) id = `niaid-bioart/${cat}/${nameSlug}-${n++}`;
+    seenIds.add(id);
+    return { item, title, stem, cleanName, cat, id };
+  });
   let downloaded = 0;
   let cached = 0;
 
@@ -96,19 +115,12 @@ export async function syncNiaidBioArt({ limit = 0, concurrency = 6, indexOnly = 
     } catch {}
   }
 
-  const records = await fetchPool(target, concurrency, async (item) => {
-    const title = item.title.replace(/^File:/i, '');
-    const stem = title.replace(/\.svg$/i, '');
-    const cleanName = stem
-      .replace(/\s*\(NIH BioArt[^)]*\)\s*/gi, '')
-      .replace(/^BIOART[-_ ]?\d+[-_ ]?/i, '')
-      .replace(/[_-]+/g, ' ')
-      .trim();
+  const records = await fetchPool(planned, concurrency, async ({ item, stem, cleanName, cat, id }) => {
     const rawFile = join(rawDir, `${slugify(stem)}.svg`);
 
     const directUrl = urlMap.get(item.title);
     if (!directUrl) return null;
-    let norm = { viewBox: { minX: 0, minY: 0, width: 100, height: 100 }, aspect: 1, hasRaster: false, bytes: 0, colors: [], svg: '' };
+    let norm = { viewBox: null, aspect: null, hasRaster: null, vectorStatus: 'unverified', bytes: 0, colors: [], svg: '' };
     if (!indexOnly) {
       let rawSvg;
       if (existsSync(rawFile)) {
@@ -116,7 +128,7 @@ export async function syncNiaidBioArt({ limit = 0, concurrency = 6, indexOnly = 
         cached++;
       } else {
         for (let attempt = 0; attempt < 3; attempt++) {
-          const r = await fetch(directUrl, { headers: { 'User-Agent': 'bio-vector-kit/0.1 (https://github.com/LancetStudio/bio-vector-kit)' } });
+          const r = await fetch(directUrl, { headers: { 'User-Agent': 'bio-vector-kit/0.3 (https://github.com/LancetStudio/bio-vector-kit)' } });
           if (r.status === 429 || r.status >= 500) {
             await new Promise((res) => setTimeout(res, 1200 * (attempt + 1)));
             continue;
@@ -132,13 +144,6 @@ export async function syncNiaidBioArt({ limit = 0, concurrency = 6, indexOnly = 
       }
       norm = normalizeSvg(rawSvg);
     }
-
-    const cat = inferCategory(cleanName || stem);
-    const nameSlug = slugify(cleanName || stem) || slugify(stem);
-    let id = `niaid-bioart/${cat}/${nameSlug}`;
-    let n = 2;
-    while (seenIds.has(id)) id = `niaid-bioart/${cat}/${nameSlug}-${n++}`;
-    seenIds.add(id);
 
     const outFile = `${id.split('/').pop()}.svg`;
     if (!indexOnly) {
@@ -165,9 +170,10 @@ export async function syncNiaidBioArt({ limit = 0, concurrency = 6, indexOnly = 
       attribution: 'NIH / NIAID BioArt Source (Public Domain)',
       file: `niaid-bioart/${cat}/${outFile}`,
       remoteUrl: directUrl,
-      viewBox: [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height],
+      viewBox: norm.viewBox ? [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height] : null,
       aspect: norm.aspect,
       hasRaster: norm.hasRaster,
+      vectorStatus: norm.vectorStatus,
       bytes: norm.bytes,
       colors: norm.colors.slice(0, 8),
       tags: [...tags].filter((t) => t.length >= 2),

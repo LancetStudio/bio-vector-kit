@@ -7,16 +7,23 @@ on:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [22, 24]
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: ["22.14.0", "22", "24"]
+        exclude:
+          - os: macos-latest
+            node-version: "22.14.0"
+          - os: windows-latest
+            node-version: "22.14.0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Run smoke, stdio MCP, HTTP MCP & security tests
+      - name: Run smoke, search, SVG, stdio MCP, HTTP MCP & security tests
         run: node ./test/smoke.mjs
       - name: Verify CLI commands (help, stats, templates, setup dry-run)
         run: |
@@ -31,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build Docker image (Node 24 + Chromium + fonts)
         run: docker build -t bio-vector-kit:ci .
-      - name: Start container & verify live Remote MCP + OpenAPI + Chromium render
+      - name: Start container & verify live Remote MCP + OpenAPI + Chromium render + security headers
         run: |
           docker run -d --name bvk-ci -p 13845:3845 \
             -e BIO_VECTOR_API_KEY=ci-secret \
@@ -43,14 +50,15 @@ jobs:
           done
           curl -sf http://127.0.0.1:13845/health
           curl -sf http://127.0.0.1:13845/openapi.json | grep -q '"/api/templates"'
-          # Render a self-contained procedural figure inside Chromium container (no external network dependency)
+          # Render a self-contained procedural figure (testing sanitized filename & SSRF isolation)
           RES=$(curl -sf -X POST http://127.0.0.1:13845/api/render \
             -H "Authorization: Bearer ci-secret" \
             -H "Content-Type: application/json" \
-            -d '{"dpi":150,"code":"export const figure={name:\"ci_test\",widthMM:100,heightMM:60}; export default async function draw(F,L){ L.bilayer(F.root,[[10,80],[140,70],[270,80]],{half:5}); L.channel(F.root,140,72,{}); L.badge(F.root,140,35,\"CI Vector OK\",{}); }"}')
+            -d '{"dpi":150,"code":"export const figure={name:\"../../ci_test\",widthMM:100,heightMM:60}; export default async function draw(F,L){ L.bilayer(F.root,[[10,80],[140,70],[270,80]],{half:5}); L.channel(F.root,140,72,{}); L.badge(F.root,140,35,\"CI Vector OK\",{}); }"}')
           echo "$RES"
-          PNG_URL=$(echo "$RES" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); if(!d.qa?.passed) process.exit(1); console.log(d.urls.png);')
+          PNG_URL=$(echo "$RES" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); if(!d.qa?.passed) process.exit(1); if(!d.urls.png.endsWith("/figure.png")) process.exit(1); console.log(d.urls.png);')
           SVG_URL=$(echo "$RES" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.urls.svg);')
           curl -sfI "$PNG_URL" | grep -qi "image/png"
+          curl -sfI "$SVG_URL" | grep -qi "attachment"
           curl -sf "$SVG_URL" | grep -q "<svg"
           docker rm -f bvk-ci

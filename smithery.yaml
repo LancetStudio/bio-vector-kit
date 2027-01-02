@@ -15,7 +15,7 @@ startCommand:
   commandFunction: |-
     (config) => ({
       command: 'node',
-      args: ['--use-env-proxy', 'src/mcp-server.mjs'],
+      args: ['src/mcp-server.mjs'],
       env: {
         ...(config.bioVectorHome ? { BIO_VECTOR_HOME: config.bioVectorHome } : {}),
         ...(config.httpsProxy ? { HTTPS_PROXY: config.httpsProxy, HTTP_PROXY: config.httpsProxy } : {})

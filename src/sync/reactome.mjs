@@ -66,7 +66,9 @@ export async function syncReactome({ limit = 0, concurrency = 16, indexOnly = fa
       start += batch.length;
       if (limit > 0 && entries.length >= limit) break;
     }
-    writeFileSync(metaCache, JSON.stringify(entries, null, 2), 'utf8');
+    if (limit === 0 && entries.length > 0) {
+      writeFileSync(metaCache, JSON.stringify(entries, null, 2), 'utf8');
+    }
     log(`[reactome] Discovered ${entries.length} official icons.`);
   }
 
@@ -93,7 +95,7 @@ export async function syncReactome({ limit = 0, concurrency = 16, indexOnly = fa
     const rawFile = join(rawDir, `${stId}.svg`);
 
     const remoteUrl = `${svgBase}/${stId}.svg`;
-    let norm = { viewBox: { minX: 0, minY: 0, width: 100, height: 100 }, aspect: 1, hasRaster: false, bytes: 0, colors: [], svg: '' };
+    let norm = { viewBox: null, aspect: null, hasRaster: null, vectorStatus: 'unverified', bytes: 0, colors: [], svg: '' };
     const fname = `${stId.toLowerCase()}.svg`;
     if (!indexOnly) {
       let rawSvg;
@@ -128,19 +130,21 @@ export async function syncReactome({ limit = 0, concurrency = 16, indexOnly = fa
       'reactome',
     ]);
 
+    const designer = e.iconDesignerName ? String(e.iconDesignerName).trim() : '';
     return {
       id: `reactome/${catSlug}/${stId.toLowerCase()}`,
       source: 'reactome',
       name,
       category: cat.replace(/_/g, ' '),
-      author: e.iconDesignerName || 'Reactome',
+      author: designer || 'Reactome',
       license: 'CC-BY-4.0',
-      attribution: 'Reactome Icon Library (CC BY 4.0)',
+      attribution: designer ? `${designer} / Reactome Icon Library (CC BY 4.0)` : 'Reactome Icon Library (CC BY 4.0)',
       file: `reactome/${catSlug}/${fname}`,
       remoteUrl,
-      viewBox: [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height],
+      viewBox: norm.viewBox ? [norm.viewBox.minX, norm.viewBox.minY, norm.viewBox.width, norm.viewBox.height] : null,
       aspect: norm.aspect,
       hasRaster: norm.hasRaster,
+      vectorStatus: norm.vectorStatus,
       bytes: norm.bytes,
       colors: norm.colors.slice(0, 8),
       tags: [...tags].filter((t) => t.length >= 2),
