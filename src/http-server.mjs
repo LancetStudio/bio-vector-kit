@@ -206,17 +206,17 @@ export function startHttpServer({
       const inferredBase = publicUrl || `${urlObj.protocol}//${req.headers.host || `${host}:${port}`}`;
 
       // 1. Open health check & OpenAPI schema
-      if (req.method === 'GET' && pathname === '/health') {
+      if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/health') {
         sendJson(res, 200, { ok: true, server: SERVER_INFO, mode: 'remote-http-mcp+openapi' });
         return;
       }
-      if (req.method === 'GET' && pathname === '/openapi.json') {
+      if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/openapi.json') {
         sendJson(res, 200, buildOpenApiSpec(inferredBase));
         return;
       }
 
       // 2. Rendered artifact downloads: /files/<jobId>/<filename>
-      if (req.method === 'GET' && pathname.startsWith('/files/')) {
+      if ((req.method === 'GET' || req.method === 'HEAD') && pathname.startsWith('/files/')) {
         const parts = pathname.slice('/files/'.length).split('/').map(decodeURIComponent);
         if (parts.length !== 2) { sendJson(res, 404, { error: 'Not found' }); return; }
         const [jobId, filename] = parts;
@@ -231,12 +231,14 @@ export function startHttpServer({
         const hit = candidates.find((p) => p.startsWith(jobsRoot) && existsSync(p));
         if (!hit) { sendJson(res, 404, { error: 'File expired or not found' }); return; }
         const mime = FILE_MIME[extname(hit).toLowerCase()] || 'application/octet-stream';
+        const data = readFileSync(hit);
         res.writeHead(200, {
           'content-type': mime,
+          'content-length': String(data.byteLength),
           'access-control-allow-origin': '*',
           'cache-control': 'public, max-age=3600',
         });
-        res.end(readFileSync(hit));
+        res.end(req.method === 'HEAD' ? undefined : data);
         return;
       }
 
