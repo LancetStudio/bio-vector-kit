@@ -258,6 +258,8 @@ docker compose up -d
 }
 ```
 
-## 开源协议
+## 开源协议与商标声明
 
 本仓库全部自研代码采用 **GNU GPL-3.0-or-later** 协议开源，详见 [LICENSE](./LICENSE)。
+
+依据 **GNU GPLv3 第 7(e) 条**，本开源协议**仅适用于源代码**，**不授予**使用 **Lancet Studio** 名称与 Logo、**bio-vector-kit** 官方品牌标识及官方图标的许可；第三方分叉或再分发须替换为独立品牌，详见 [TRADEMARKS.md](./TRADEMARKS.md)。

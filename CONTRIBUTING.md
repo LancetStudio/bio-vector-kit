@@ -17,3 +17,8 @@ Thank you for helping build an open, license-clean, publication-grade scientific
 1. Verify the upstream source uses a permissive open license (**Public Domain, CC0, MIT, Apache-2.0, or CC BY 4.0**) and permits automated or archive downloads.
 2. Add an adapter under `src/sync/<source-name>.mjs` exporting `sync<Name>({ limit, log })` that normalizes each SVG via `normalizeSvg()` and populates `id`, `source`, `name`, `category`, `license`, `attribution`, `viewBox`, `aspect`, `hasRaster`, and `tags`.
 3. Register the adapter in `src/sync/index.mjs` and document its license and attribution format in `ASSETS_COMPLIANCE.md`.
+
+## Licensing & Brand Boundaries
+
+- Code contributions are submitted under `GPL-3.0-or-later` (see [LICENSE](./LICENSE)). If Lancet Studio offers any separate commercial or proprietary distribution in the future, external copyrightable pull requests will not be included in such commercial distributions without a separate explicit written Contributor License Agreement (CLA).
+- Use of the **Lancet Studio** name/logo, **bio-vector-kit** brand marks, and official icons is governed by [TRADEMARKS.md](./TRADEMARKS.md).

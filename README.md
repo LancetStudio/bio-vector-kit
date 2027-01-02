@@ -264,6 +264,8 @@ If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warml
 }
 ```
 
-## License
+## License & Trademarks
 
-Code in this repository is licensed under **GNU GPL-3.0-or-later**. See [LICENSE](./LICENSE).
+Self-authored code in this repository is licensed under **GNU GPL-3.0-or-later**. See [LICENSE](./LICENSE).
+
+In accordance with **GNU GPLv3 Section 7(e)**, this license covers **source code only** and does **not** grant permission to use the **Lancet Studio** name/logo, official **bio-vector-kit** brand marks, or official icons; third-party forks or redistributions must use distinct branding — see [TRADEMARKS.md](./TRADEMARKS.md).
