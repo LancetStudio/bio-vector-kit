@@ -103,8 +103,20 @@ await new Promise((resolveTest, rejectTest) => {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   let out = '';
+  let stderrOut = '';
+  let verified = false;
+  let settled = false;
   const replies = [];
-  const timeout = setTimeout(() => { proc.kill(); rejectTest(new Error('MCP smoke test timed out')); }, 10000);
+  const finish = (err) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeout);
+    if (err) rejectTest(err);
+    else resolveTest();
+  };
+  const timeout = setTimeout(() => { proc.kill(); finish(new Error('MCP smoke test timed out')); }, 10000);
+  proc.stderr.setEncoding('utf8');
+  proc.stderr.on('data', (chunk) => { stderrOut += chunk; });
   proc.stdout.setEncoding('utf8');
   proc.stdout.on('data', (chunk) => {
     out += chunk;
@@ -114,12 +126,12 @@ await new Promise((resolveTest, rejectTest) => {
       out = out.slice(nl + 1);
       if (line) replies.push(JSON.parse(line));
       if (replies.length === 5) {
-        clearTimeout(timeout);
         try {
           const byId = new Map(replies.map((r) => [r.id, r]));
           assert.equal(byId.get(1).result.serverInfo.name, 'bio-vector-kit');
           assert.equal(byId.get(1).result.protocolVersion, '2024-11-05');
           const names = byId.get(2).result.tools.map((t) => t.name);
+          assert.equal(names.length, 8, `Expected 8 local stdio MCP tools, got ${names.length}`);
           assert.ok(names.includes('bio_search_assets'));
           assert.ok(names.includes('bio_preview_assets'));
           assert.ok(names.includes('bio_render_figure'));
@@ -130,16 +142,25 @@ await new Promise((resolveTest, rejectTest) => {
           assert.ok(/macrophage/i.test(zhParsed.items[0].name), 'UTF-8 Content-Length framing must preserve Chinese query');
           // Reply 5: Unknown tool must return JSON-RPC -32602 error
           assert.equal(byId.get(5).error?.code, -32602);
+          verified = true;
           proc.stdin.end();
         } catch (e) {
           proc.kill();
-          rejectTest(e);
+          finish(e);
         }
       }
     }
   });
-  proc.on('exit', () => { clearTimeout(timeout); resolveTest(); });
-  proc.on('error', (e) => { clearTimeout(timeout); rejectTest(e); });
+  proc.on('exit', (code, signal) => {
+    if (code !== 0 || signal !== null) {
+      return finish(new Error(`MCP server exited abnormally (code=${code}, signal=${signal}): ${stderrOut.trim()}`));
+    }
+    if (!verified || replies.length !== 5) {
+      return finish(new Error(`MCP server exited before completing all 5 assertions (replies=${replies.length}): ${stderrOut.trim()}`));
+    }
+    finish();
+  });
+  proc.on('error', (e) => { finish(e); });
 
   proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }) + '\n');
   proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');

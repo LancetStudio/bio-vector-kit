@@ -2,9 +2,12 @@
 
 # bio-vector-kit
 
-**BioRender-grade true-vector scientific illustration plugin (MCP Server + Agent Skill + CLI) for AI coding & research agents.**
+**BioRender-grade true-vector scientific illustration plugin (MCP Server + Agent Skill + CLI) for AI coding & research agents**  
+**给 AI Agent 用的 BioRender 级真矢量科研绘图插件（MCP Server + Agent Skill + CLI）**
 
-[English](./README.md) · [简体中文](./README_ZH.md)
+<p>
+  <a href="#english"><b>English</b></a> · <a href="#chinese"><b>简体中文</b></a>
+</p>
 
 [![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/bio-vector-kit.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/bio-vector-kit)
@@ -19,9 +22,6 @@
 
 </div>
 
-> **Stop letting AI generate blurry raster diagrams with garbled labels or mangled Bezier organs.**  
-> `bio-vector-kit` equips **Claude Code, OpenAI Codex, Cursor, Claude Desktop, VS Code, and T3 Code** with **9,078 open-access medical-illustrator SVGs** (fetched lazily on demand — **0 MB upfront download**), **procedural biological brushes** (curved phospholipid bilayers, perforin pores, arrows, callouts), **one-click journal palette harmonization**, and **automated typography overlap QA**.
-
 <p align="center">
   <img src="./docs/assets/tme-immunotherapy-demo.png" alt="BioRender-grade true-vector mechanism figure rendered by bio-vector-kit" width="100%" />
   <br />
@@ -30,7 +30,15 @@
 
 ---
 
-## Why `bio-vector-kit`?
+<a id="english"></a>
+
+## English
+
+> **Stop letting AI generate blurry raster diagrams with garbled labels or mangled Bezier organs.**  
+> `bio-vector-kit` equips **Claude Code, OpenAI Codex, Cursor, Claude Desktop, VS Code, and T3 Code** with **9,078 open-access medical-illustrator SVGs** (fetched lazily on demand — **0 MB upfront download**), **procedural biological brushes** (curved phospholipid bilayers, perforin pores, arrows, callouts), **one-click journal palette harmonization**, and **automated typography overlap QA**.  
+> <sub>[切换到简体中文 ↓](#chinese)</sub>
+
+### Why `bio-vector-kit`?
 
 | Dimension | BioRender (Paid SaaS) | AI Image Generators | Raw LLM Hand-Coded SVG | **`bio-vector-kit`** |
 | :--- | :--- | :--- | :--- | :--- |
@@ -40,9 +48,7 @@
 | **Upfront Download** | Cloud | Cloud | None | **0 MB upfront** (427 KB index → lazy-caches only used SVGs) |
 | **Publication Compliance** | Requires active paid license ID | Unclear training provenance | Safe | **100% Open Licenses** (PD / CC0 / MIT / CC BY) + **auto attribution** |
 
----
-
-## Built-In BioRender-Style Templates (`bio_list_templates` / `biofig templates`)
+### Built-In BioRender-Style Templates (`bio_list_templates` / `biofig templates`)
 
 Just like BioRender's template library, `bio-vector-kit` ships **4 visually verified, 100% standalone true-vector templates** that AI agents can inspect (`bio_get_template`) and customize in seconds:
 
@@ -61,9 +67,7 @@ Just like BioRender's template library, `bio-vector-kit` ships **4 visually veri
   <img src="./docs/assets/templates/experimental-workflow.png" alt="Experimental Workflow Template" width="98%" />
 </p>
 
----
-
-## Visual Asset Picking (Zero Blind Guessing)
+### Visual Asset Picking (Zero Blind Guessing)
 
 Before composing a figure, your AI agent searches **9,078 icons in English or Chinese** and renders a numbered **Visual Contact Sheet** harmonized to your target journal palette (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, or *Grayscale*):
 
@@ -71,13 +75,11 @@ Before composing a figure, your AI agent searches **9,078 icons in English or Ch
   <img src="./docs/assets/preview-contact-sheet.png" alt="Visual contact sheet with BioRender palette harmonization" width="92%" />
 </p>
 
----
-
-## Quick Install
+### Quick Install
 
 **Prerequisites:** **Node.js >= 22** (zero `npm install` runtime dependencies) and **Google Chrome, Chromium, or Microsoft Edge**.
 
-### Option 1 — Install from npm (Recommended — macOS / Linux / Windows)
+#### Option 1 — Install from npm (Recommended — macOS / Linux / Windows)
 ```bash
 npm install -g bio-vector-kit
 biofig setup
@@ -88,29 +90,29 @@ npx -y bio-vector-kit
 ```
 `biofig setup` installs the portable `biorender-vector-composer` Agent Skill into `~/.agents/skills/` & `~/.claude/skills/` and registers the MCP server into detected AI clients (backing up any existing JSON config before modifying). Preview first with `biofig setup --dry-run`.
 
-### Option 2 — Claude Code Plugin Marketplace (Skill + MCP in 2 Commands)
+#### Option 2 — Claude Code Plugin Marketplace (Skill + MCP in 2 Commands)
 ```bash
 /plugin marketplace add LancetStudio/bio-vector-kit
 /plugin install bio-vector-kit@bio-vector-kit
 ```
 
-### Option 3 — Google Gemini CLI Official Extension (1 Command)
+#### Option 3 — Google Gemini CLI Official Extension (1 Command)
 ```bash
 gemini extensions install https://github.com/LancetStudio/bio-vector-kit
 ```
 
-### Option 4 — One-Line Shell Installer (macOS / Linux, No npm Publish Wait)
+#### Option 4 — One-Line Shell Installer (macOS / Linux, No npm Publish Wait)
 ```bash
 curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
 biofig setup
 ```
 
-### Option 5 — Agent Skills CLI (`skills.sh`)
+#### Option 5 — Agent Skills CLI (`skills.sh`)
 ```bash
 npx skills add LancetStudio/bio-vector-kit
 ```
 
-### Option 6 — Clone & Run Directly (Zero Install)
+#### Option 6 — Clone & Run Directly (Zero Install)
 ```bash
 git clone https://github.com/LancetStudio/bio-vector-kit.git
 cd bio-vector-kit
@@ -118,9 +120,7 @@ node ./bin/biofig.mjs doctor
 node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone --out ./out
 ```
 
----
-
-## Connect to Any AI Client (Local & Cloud)
+### Connect to Any AI Client (Local & Cloud)
 
 | AI Platform | Integration Mode | Setup |
 | :--- | :--- | :--- |
@@ -132,9 +132,9 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 | **Claude.ai (Web / Mobile)** | Remote Streamable HTTP MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
 | **Dify / Coze / FastGPT / n8n** | Import `/openapi.json` or Remote MCP (`/mcp`) | `biofig serve` or `docker compose up -d` |
 
-### Try & Inspect on Glama
+#### Try & Inspect on Glama
 
-You can browse `bio-vector-kit`'s MCP tools, inspect its quality score, and test it online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) via the [Glama MCP Server listing](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit):
+Browse `bio-vector-kit`'s MCP tools, inspect its quality score, and test it online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) via the [Glama MCP Server listing](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit):
 
 <a href="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit/badge" alt="bio-vector-kit MCP server" />
@@ -150,6 +150,7 @@ claude mcp add -s user bio-vector-kit -- npx -y bio-vector-kit
 # Or if installed globally (`npm i -g bio-vector-kit`):
 claude mcp add -s user bio-vector-kit -- biofig mcp
 ```
+
 </details>
 
 <details>
@@ -160,6 +161,7 @@ codex mcp add bio-vector-kit -- npx -y bio-vector-kit
 # Or if installed globally:
 codex mcp add bio-vector-kit -- biofig mcp
 ```
+
 </details>
 
 <details>
@@ -177,6 +179,7 @@ Add to your MCP config (`~/.cursor/mcp.json`, `claude_desktop_config.json`, or y
   }
 }
 ```
+
 </details>
 
 <details>
@@ -200,39 +203,30 @@ Endpoints exposed:
 - **Remote Streamable HTTP MCP** (Claude.ai, ChatGPT Connectors, Cursor Remote MCP, n8n): `https://biofig.yourdomain.com/mcp`
 - **OpenAPI 3.1 Schema** (import directly into ChatGPT Custom GPT Actions, Dify, Coze, FastGPT): `https://biofig.yourdomain.com/openapi.json`
 - **Security**: Remote mode enforces Bearer/`X-API-Key` auth (when `BIO_VECTOR_API_KEY` is set), blocks local filesystem paths (`figPath`/`outDir`), disables macOS Illustrator tools, and auto-expires rendered artifacts after `BIO_VECTOR_JOB_TTL_MINUTES` (default 120 min).
+
 </details>
 
----
-
-## Try Asking Your AI Right Away
-
-Once connected, just talk to your AI naturally — no coding needed:
+### Try Asking Your AI Right Away
 
 > *"Use `bio-vector-kit` to draw a two-panel BioRender-style mechanism figure comparing untreated tumor immune evasion vs. anti-PD-1 cytotoxic killing. Preview candidate immune cell SVGs first, harmonize to the `biorender` palette, render 600 DPI PNG + editable SVG + PDF, and visually check that no text overlaps."*
 
-> *"帮我用 `bio-vector-kit` 画一张 Nature Reviews 风格的机制图：巨噬细胞极化与 CD8+ T 细胞耗竭（左右对照版式），先搜素材看联系表确认画风统一，输出可编辑矢量 SVG、PDF 和 600 DPI PNG。"*
+### MCP Tools (8 Local / 6 Remote by Default) & CLI Reference
 
----
+| MCP Tool | CLI Equivalent | Availability | What It Does |
+| :--- | :--- | :--- | :--- |
+| `bio_catalog_stats` | `biofig stats` | Local + Remote | Inspect indexed vector counts, themes, and runtime status |
+| `bio_search_assets` | `biofig search "<query>"` | Local + Remote | Bilingual (EN/ZH) search across 9,078 open biomedical SVGs |
+| `bio_preview_assets` | `biofig preview <id1> <id2>` | Local + Remote | Generate a numbered contact-sheet PNG with live palette harmonization |
+| `bio_list_templates` | `biofig templates` | Local + Remote | List the 4 visually verified BioRender-style starter templates |
+| `bio_get_template` | `biofig template <id>` | Local + Remote | Fetch full starter script source for any built-in template |
+| `bio_render_figure` | `biofig render <fig.mjs>` | Local + Remote | Render true-vector `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, QA & attributions |
+| `bio_sync_assets` | `biofig sync [--download-all]` | Local *(opt-in Remote)* | Refresh upstream URL index (~10 s) or pre-download all SVGs for offline work |
+| `bio_open_illustrator` | `biofig open-ai <fig.svg>` | Local (macOS) | Open `.svg` directly in Adobe Illustrator as editable vector layers |
+| — | `biofig doctor` / `biofig setup` | CLI | Diagnose Node/Chrome/proxy setup & auto-configure AI clients |
 
-## MCP Tools & CLI Reference
+**Built-In Journal Color Themes (`palettes/themes.json`)**: `biorender` (BioRender Classic) · `nature` (Nature Reviews) · `cell` (Cell Graphical Abstract) · `nsfc` (NSFC Grant Clean) · `grayscale` (Print Monochrome) — plus per-asset `tint: "#hex"` monochrome shading that preserves 2.5D gradients.
 
-| MCP Tool | CLI Equivalent | What It Does |
-| :--- | :--- | :--- |
-| `bio_catalog_stats` | `biofig stats` | Inspect indexed vector counts, themes, and local runtime status |
-| `bio_search_assets` | `biofig search "<query>"` | Bilingual (EN/ZH) search across 9,078 open biomedical SVGs |
-| `bio_preview_assets` | `biofig preview <id1> <id2>` | Generate a numbered contact-sheet PNG with live palette harmonization |
-| `bio_list_templates` / `bio_get_template` | `biofig templates` / `biofig template <id>` | Browse & fetch 4 visually verified BioRender-style starter scripts |
-| `bio_render_figure` | `biofig render <fig.mjs>` | Render true-vector `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, QA & attributions |
-| `bio_sync_assets` | `biofig sync [--download-all]` | Refresh upstream URL index (~10 s) or pre-download all SVGs for offline work |
-| `bio_open_illustrator` | `biofig open-ai <fig.svg>` | macOS: Open `.svg` directly in Adobe Illustrator as editable vector layers |
-| — | `biofig doctor` / `biofig setup` | Diagnose Node/Chrome/proxy setup & auto-configure AI clients |
-
-### Built-In Journal Color Themes (`palettes/themes.json`)
-`biorender` (BioRender Classic) · `nature` (Nature Reviews) · `cell` (Cell Graphical Abstract) · `nsfc` (NSFC Grant Clean) · `grayscale` (Print Monochrome) — plus per-asset `tint: "#hex"` monochrome shading that preserves 2.5D gradients!
-
----
-
-## Open-Access Asset Sources
+### Open-Access Asset Sources
 
 Zero third-party SVG binaries are committed to Git. `bio-vector-kit` ships a **427 KB** compressed URL metadata index and fetches individual SVGs directly from their official open hosts on demand (caching normalized copies in `~/.bio-vector-kit/assets/`):
 
@@ -246,15 +240,13 @@ Zero third-party SVG binaries are committed to Git. `bio-vector-kit` ships a **4
 
 Every render automatically outputs exact required attributions in `manifest.json`. See [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md) for publication guidelines and private Cloudflare R2 / S3 mirror instructions.
 
----
-
-## FAQ
+### FAQ
 
 - **Behind an HTTP(S) proxy?** `biofig` automatically activates Node 24 `--use-env-proxy` whenever `HTTPS_PROXY` / `HTTP_PROXY` is set.
 - **Want 100% offline usage?** Run `biofig sync --download-all` once, or archive your local cache with `biofig pack-mirror` to restore across your own machines via `BIO_VECTOR_MIRROR_URL`.
 - **Why does every SVG stay cleanly styled when combining 15 icons?** Our normalizer automatically strips `ns0:` XML namespace prefixes (common in NIH BioArt SVGs) and scopes every `id`, `url(#...)`, and `<style>` CSS class (`.cls-1`, `.st0`) per instance so embedded Illustrator SVGs never collide.
 
-## Citation & Academic Mention
+### Citation & Academic Mention
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 
@@ -275,8 +267,101 @@ If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warml
 }
 ```
 
-## License & Trademarks
+### License & Trademarks
 
-Self-authored code in this repository is licensed under the **Apache License, Version 2.0 (`Apache-2.0`)**. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+Self-authored code in this repository is licensed under the **Apache License, Version 2.0 (`Apache-2.0`)**. See [LICENSE](./LICENSE), [NOTICE](./NOTICE), and [SECURITY.md](./SECURITY.md).
 
 In accordance with **Apache License 2.0 Section 6**, this license covers **source code only** and does **not** grant permission to use the **Lancet Studio** name/logo, official **bio-vector-kit** brand marks, or official icons; third-party forks or redistributions must use distinct branding and retain required notices — see [TRADEMARKS.md](./TRADEMARKS.md). Contributions are warmly welcomed under `Apache-2.0` (no CLA required) — see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+<sub>[↑ Back to top](#bio-vector-kit) · [切换到简体中文 ↓](#chinese)</sub>
+
+---
+
+<a id="chinese"></a>
+
+## 简体中文
+
+> **告别 AI 生图文字乱码、不能改字、放大发糊，也告别 BioRender 高额订阅与版权担忧。**  
+> `bio-vector-kit` 让 **Claude Code、OpenAI Codex、Cursor、Claude Desktop、VS Code、T3 Code** 直接调用 **9,078 个开源医学插画师真矢量 SVG**（**零提前下载**，用到哪个自动秒拉并本地缓存）＋ **程序化生物刷子**（平滑磷脂双分子层曲线、穿孔素孔道、激活/抑制箭头、药丸标签）＋ **一键期刊色板统一** ＋ **自动文字防重叠质检**。  
+> <sub>[↑ Switch to English](#english)</sub>
+
+### 为什么选择 `bio-vector-kit`？
+
+| 维度 | BioRender（付费订阅） | AI 绘图大模型 | 纯让 AI 手写 SVG 路径 | **`bio-vector-kit`** |
+| :--- | :--- | :--- | :--- | :--- |
+| **费用与水印** | 投稿须持续付费买许可 | 按次收费，偶发幻觉 | 免费 | **100% 免费开源（Apache-2.0）** |
+| **视觉质感** | 专业医学插画 | 质感好，但**文字乱码、结构失真** | 复杂器官/小鼠/细胞易画崩 | **真实插画师 SVG + 统一柔和期刊配色** |
+| **二次编辑** | 锁死在网页端 | 死位图，改一个字都难 | 可编辑 XML | **真矢量 SVG、矢量 PDF、600 DPI PNG、一键进 Illustrator `.ai`** |
+| **硬盘占用** | 云端 | 云端 | 无 | **0 MB 预下载**（内置 427 KB 索引，按需拉取并缓存） |
+| **发论文合规** | 需附付费 License 编号 | 版权与审稿风险 | 安全 | **100% 合法开源协议**（公版/CC0/MIT/CC BY）+ **自动生成致谢清单** |
+
+### 内置 4 套 BioRender 级模板库（`bio_list_templates` / `biofig templates`）
+
+和 BioRender 一样，工具包内置了 **4 套经视觉验收、零外部依赖的真矢量经典骨架模板**，AI 可直接调用 `bio_get_template` 拿来改字换图，大幅提升一次成图成功率：
+
+| 模板 ID | 适用科研场景 | 源码 |
+| :--- | :--- | :--- |
+| `two-panel-comparison` | 左右对照机制图（`a \| b` 对照 vs 干预） | 见顶部主图（[源码](./examples/tme-immunotherapy-demo.mjs)） |
+| `intracellular-signaling` | 胞内信号通路（7-TM 受体、磷酸化 P 标签、基因启动子、mRNA 与核糖体翻译） | [源码](./templates/intracellular-signaling.mjs) |
+| `organ-to-microenvironment` | 跨尺度宏观器官/实验鼠 → 放大镜微环境剖面 → 细胞互作 | [源码](./templates/organ-to-microenvironment.mjs) |
+| `experimental-workflow` | 4 步实验技术路线 / 基金标书与 Methods 流程图 | [源码](./templates/experimental-workflow.mjs) |
+
+### 极速安装
+
+**环境要求**：**Node.js >= 22**（零 `npm install` 第三方包依赖）＋ 本机已安装 **Chrome / Chromium / Edge**。
+
+- **方式 1（npm 全平台推荐）**：
+  ```bash
+  npm install -g bio-vector-kit
+  biofig setup
+  ```
+  或免安装直接用 `npx -y bio-vector-kit`（已正式上架 [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)，编号 `io.github.LancetStudio/bio-vector-kit`）。`biofig setup` 会自动安装 `biorender-vector-composer` Skill 并配置检测到的 AI 客户端（修改前自动备份 `.bak`，可先跑 `biofig setup --dry-run` 预览）。
+- **方式 2（Claude Code 插件市场）**：`/plugin marketplace add LancetStudio/bio-vector-kit` → `/plugin install bio-vector-kit@bio-vector-kit`
+- **方式 3（Google Gemini CLI 官方扩展）**：`gemini extensions install https://github.com/LancetStudio/bio-vector-kit`
+- **方式 4（一键 Shell 安装）**：`curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash && biofig setup`
+- **方式 5（Agent Skills CLI）**：`npx skills add LancetStudio/bio-vector-kit`
+- **方式 6（克隆仓库免安装）**：`git clone https://github.com/LancetStudio/bio-vector-kit.git && cd bio-vector-kit && node ./bin/biofig.mjs doctor`
+
+### 全生态 AI 客户端接入矩阵（本地 + 云端）
+
+| AI 平台 | 接入形态 | 怎么装 |
+| :--- | :--- | :--- |
+| **Claude Code** | 官方插件市场（`.claude-plugin/`） | `/plugin marketplace add LancetStudio/bio-vector-kit` |
+| **Google Gemini CLI** | 官方扩展（`gemini-extension.json`） | `gemini extensions install https://github.com/LancetStudio/bio-vector-kit` |
+| **OpenAI Codex CLI** | 本地 stdio MCP + `skills/` | `biofig setup` 或 `codex mcp add` |
+| **Cursor / VS Code / Windsurf / Claude Desktop / T3 Code / Antigravity** | 本地 stdio MCP（`server.json` / `smithery.yaml`） | `biofig setup` 或贴入上方 MCP JSON |
+| **ChatGPT / Claude.ai（网页与手机）/ Dify / Coze / FastGPT / n8n** | 远程 OpenAPI 3.1（`/openapi.json`）或 Streamable HTTP MCP（`/mcp`） | `biofig serve` 或 `docker compose up -d` |
+
+> 各客户端具体配置命令、Docker 一键部署与 [Glama MCP Inspector](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit) 见上方对应折叠区。
+
+### 装完怎么让 AI 画图？（直接复制下面提示词）
+
+> “请使用 `bio-vector-kit` 帮我画一张 BioRender 风格的双面板机制图（左侧对照、右侧干预）：展示肿瘤微环境中 M2 巨噬细胞抑制 CD8+ T 细胞，以及 PD-1 阻断后穿孔素/颗粒酶 B 诱导线粒体损伤和肿瘤凋亡。先搜本地开源矢量素材并生成联系表挑图，统一到 `biorender` 色板，输出可编辑 `.svg`、印刷级 `.pdf` 和 600 DPI `.png`，并视觉检查确保零重叠。”
+
+### MCP 工具（本地 8 个 / 远程默认 6 个）与 CLI 命令
+
+| MCP 工具名 | CLI 命令 | 适用模式 | 功能说明 |
+| :--- | :--- | :--- | :--- |
+| `bio_catalog_stats` | `biofig stats` | 本地 + 远程 | 查看索引素材数量、配色主题及运行环境状态 |
+| `bio_search_assets` | `biofig search "巨噬细胞"` | 本地 + 远程 | 中英文语义检索 9,078 个开源生物医学 SVG |
+| `bio_preview_assets` | `biofig preview <id1> <id2>` | 本地 + 远程 | 生成带编号与配色预览的联系表 PNG，辅助 AI 挑图 |
+| `bio_list_templates` | `biofig templates` | 本地 + 远程 | 列出 4 套内置 BioRender 级真矢量模板 |
+| `bio_get_template` | `biofig template <id>` | 本地 + 远程 | 获取指定模板的完整可定制源码 |
+| `bio_render_figure` | `biofig render <fig.mjs>` | 本地 + 远程 | 渲染真矢量 `.svg`、`.pdf`、600 DPI `.png`、缩略图、防重叠质检与版权致谢清单 |
+| `bio_sync_assets` | `biofig sync [--download-all]` | 本地 *（远程按需开启）* | 刷新 9,000+ 官方直链索引（~10 秒）或全量预下载供完全离线使用 |
+| `bio_open_illustrator` | `biofig open-ai <fig.svg>` | 仅本地 macOS | 一键在 Adobe Illustrator 中无损打开为可编辑图层与真字体 |
+| — | `biofig doctor` / `biofig setup` | CLI | 环境自检 / 一键配置多端 AI 客户端 |
+
+### 开源合法素材库与常见问题
+
+- **素材合规**：本仓库**不包含任何第三方图片文件**，仅内置 427 KB 官方直链索引（Bioicons 2,830 / Reactome 2,571 / DBCLS TogoTV 2,105 / NIH BioArt 1,572 + 可选本地 Servier 适配器），每次出图自动生成 `manifest.json` 致谢清单，详见 [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md)。
+- **国内网络/代理**：只要设置了 `HTTPS_PROXY` / `HTTP_PROXY`，`biofig` 会自动启用 Node 24 `--use-env-proxy`；Bioicons 默认走 jsDelivr CDN。
+- **完全离线与多机同步**：跑一次 `biofig sync --download-all`，可用 `biofig pack-mirror` 打包上传私有 Cloudflare R2 / S3 桶，新设备设 `BIO_VECTOR_MIRROR_URL` 一行秒恢复。
+- **SVG 混拼防串色**：内置清洗器自动剥离 NIH BioArt 的 `ns0:` 前缀，并对每个图标的 `id`、`url(#...)` 及 `.cls-1` / `.st0` CSS 类名做独立命名空间隔离。
+
+### 论文引用与开源协议
+
+- **100% 纯净无水印**：生成的图面不含任何底注或角标。论文/基金引用可直接复制上方英文区 BibTeX 或点击右侧 **Cite this repository**（[`CITATION.cff`](./CITATION.cff)，Zenodo DOI：`10.5281/zenodo.25887985`）。
+- **协议与商标**：本仓库自研代码采用 **Apache License 2.0（`Apache-2.0`）** 开源（[LICENSE](./LICENSE) · [NOTICE](./NOTICE) · [SECURITY.md](./SECURITY.md)）。依据 Apache-2.0 第 6 条，协议**仅适用于源代码**，不授权 **Lancet Studio** 名称与 Logo 及 **bio-vector-kit** 官方标识（详见 [TRADEMARKS.md](./TRADEMARKS.md)）；欢迎提交 Pull Request 共建，无需签署书面 CLA（详见 [CONTRIBUTING.md](./CONTRIBUTING.md)）。
+
+<sub>[↑ 返回顶部](#bio-vector-kit) · [↑ Switch to English](#english)</sub>
