@@ -4,7 +4,7 @@
   "mcpName": "io.github.LancetStudio/bio-vector-kit",
   "description": "Zero-dependency AI-native BioRender-grade true-vector scientific illustration MCP server (stdio + Streamable HTTP/OpenAPI), Agent Skill, and 9,078 open biomedical SVG composer.",
   "type": "module",
-  "license": "GPL-3.0-or-later",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -28,7 +28,9 @@
     "README_ZH.md",
     "ASSETS_COMPLIANCE.md",
     "CITATION.cff",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE",
+    "TRADEMARKS.md"
   ],
   "publishConfig": {
     "access": "public"

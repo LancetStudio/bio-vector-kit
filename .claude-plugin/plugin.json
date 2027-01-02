@@ -6,7 +6,7 @@
     "name": "Lancet Studio",
     "url": "https://github.com/LancetStudio/bio-vector-kit"
   },
-  "license": "GPL-3.0-or-later",
+  "license": "Apache-2.0",
   "repository": "https://github.com/LancetStudio/bio-vector-kit",
   "keywords": [
     "biorender",

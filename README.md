@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-active-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
 [![Glama MCP](https://img.shields.io/badge/Glama-MCP_Directory-111827)](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
 [![Open Vectors](https://img.shields.io/badge/Open_Biomedical_SVGs-9%2C078-4A90A4)](#open-access-asset-sources)
@@ -34,7 +34,7 @@
 
 | Dimension | BioRender (Paid SaaS) | AI Image Generators | Raw LLM Hand-Coded SVG | **`bio-vector-kit`** |
 | :--- | :--- | :--- | :--- | :--- |
-| **Cost & Watermarks** | Paid subscription for publication license | API credits; watermark/quality drift | Free | **100% Free & Open Source (GPL-3.0)** |
+| **Cost & Watermarks** | Paid subscription for publication license | API credits; watermark/quality drift | Free | **100% Free & Open Source (Apache-2.0)** |
 | **Visual Fidelity** | High (curated medical art) | High painterly look, **garbled text & artifacts** | Poor on complex organs/mice/cells | **Medical-artist SVGs + unified journal shading** |
 | **Editability** | Locked in web canvas | Flat uneditable PNG pixels | Editable XML | **Native SVG, Vector PDF, 600 DPI PNG & Adobe Illustrator `.ai`** |
 | **Upfront Download** | Cloud | Cloud | None | **0 MB upfront** (427 KB index → lazy-caches only used SVGs) |
@@ -277,6 +277,6 @@ If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warml
 
 ## License & Trademarks
 
-Self-authored code in this repository is licensed under **GNU GPL-3.0-or-later**. See [LICENSE](./LICENSE).
+Self-authored code in this repository is licensed under the **Apache License, Version 2.0 (`Apache-2.0`)**. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
 
-In accordance with **GNU GPLv3 Section 7(e)**, this license covers **source code only** and does **not** grant permission to use the **Lancet Studio** name/logo, official **bio-vector-kit** brand marks, or official icons; third-party forks or redistributions must use distinct branding — see [TRADEMARKS.md](./TRADEMARKS.md).
+In accordance with **Apache License 2.0 Section 6**, this license covers **source code only** and does **not** grant permission to use the **Lancet Studio** name/logo, official **bio-vector-kit** brand marks, or official icons; third-party forks or redistributions must use distinct branding and retain required notices — see [TRADEMARKS.md](./TRADEMARKS.md). Contributions are warmly welcomed under `Apache-2.0` (no CLA required) — see [CONTRIBUTING.md](./CONTRIBUTING.md).

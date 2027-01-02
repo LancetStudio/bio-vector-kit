@@ -1,0 +1,17 @@
+bio-vector-kit
+Copyright 2026-2027 Lancet Studio (https://lancet.studio)
+
+This product includes software developed by Lancet Studio.
+
+Trademarks and brand assets — including the "Lancet Studio" name and logo,
+the "bio-vector-kit" official brand identity, and official icons — are NOT
+licensed under Apache-2.0 and remain the exclusive property of Lancet Studio.
+See TRADEMARKS.md.
+
+Third-Party Biomedical Asset Notice:
+This repository contains ONLY original software code, synchronization scripts,
+palettes, templates, and layout/rendering engines. No third-party SVG artwork
+is redistributed in this repository. Assets downloaded locally via `biofig sync`
+remain subject to their respective upstream open licenses (Public Domain, CC0,
+MIT, or CC BY 4.0) from Bioicons, DBCLS TogoTV, Reactome Icon Library,
+NIH/NIAID BioArt Source, and Servier Medical Art. See ASSETS_COMPLIANCE.md.

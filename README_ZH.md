@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-已上架-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
 [![Glama MCP](https://img.shields.io/badge/Glama-已收录-111827)](https://glama.ai/mcp/servers/LancetStudio/bio-vector-kit)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/零第三方依赖-0-brightgreen)](#极速安装)
 [![Open Vectors](https://img.shields.io/badge/开源生物医学矢量-9%2C078-4A90A4)](#开源合法素材库)
@@ -33,7 +33,7 @@
 
 | 维度 | BioRender（付费订阅） | AI 绘图大模型 | 纯让 AI 手写 SVG 路径 | **`bio-vector-kit`** |
 | :--- | :--- | :--- | :--- | :--- |
-| **费用与水印** | 投稿须持续付费买许可 | 按次收费，偶发幻觉 | 免费 | **100% 免费开源（GPL-3.0）** |
+| **费用与水印** | 投稿须持续付费买许可 | 按次收费，偶发幻觉 | 免费 | **100% 免费开源（Apache-2.0）** |
 | **视觉质感** | 专业医学插画 | 质感好，但**文字乱码、结构失真** | 复杂器官/小鼠/细胞易画崩 | **真实插画师 SVG + 统一柔和期刊配色** |
 | **二次编辑** | 锁死在网页端 | 死位图，改一个字都难 | 可编辑 XML | **真矢量 SVG、矢量 PDF、600 DPI PNG、一键进 Illustrator `.ai`** |
 | **硬盘占用** | 云端 | 云端 | 无 | **0 MB 预下载**（内置 427 KB 索引，按需拉取并缓存） |
@@ -271,6 +271,6 @@ docker compose up -d
 
 ## 开源协议与商标声明
 
-本仓库全部自研代码采用 **GNU GPL-3.0-or-later** 协议开源，详见 [LICENSE](./LICENSE)。
+本仓库全部自研代码采用 **Apache License 2.0（`Apache-2.0`）** 协议开源，详见 [LICENSE](./LICENSE) 与 [NOTICE](./NOTICE)。
 
-依据 **GNU GPLv3 第 7(e) 条**，本开源协议**仅适用于源代码**，**不授予**使用 **Lancet Studio** 名称与 Logo、**bio-vector-kit** 官方品牌标识及官方图标的许可；第三方分叉或再分发须替换为独立品牌，详见 [TRADEMARKS.md](./TRADEMARKS.md)。
+依据 **Apache License 2.0 第 6 条**，本开源协议**仅适用于源代码**，**不授予**使用 **Lancet Studio** 名称与 Logo、**bio-vector-kit** 官方品牌标识及官方图标的许可；第三方分叉或再分发须替换为独立品牌并保留版权声明，详见 [TRADEMARKS.md](./TRADEMARKS.md)。非常欢迎提交 Pull Request 参与共建（无需签署书面 CLA），详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。

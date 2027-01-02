@@ -3,7 +3,7 @@
 `bio-vector-kit` is designed from the ground up to be **100% safe for academic publication** (*Nature*, *Cell*, *Science*, *Lancet*, grant proposals, theses, and posters).
 
 ## Repository Boundary
-- This GitHub repository contains **only original software code** (GNU GPL-3.0-or-later).
+- This GitHub repository contains **only original software code** (Apache-2.0).
 - **No third-party SVG illustrations are committed or redistributed in this repository.**
 - When a user runs `biofig sync`, the tool fetches open-access illustrations directly from their official upstream hosts into the user's local cache (`~/.bio-vector-kit/`).
 

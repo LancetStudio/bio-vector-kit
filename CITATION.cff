@@ -15,7 +15,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25887986"
     description: "Zenodo Version DOI for v0.3.0"
-license: "GPL-3.0-or-later"
+license: "Apache-2.0"
 version: "0.3.0"
 date-released: "2027-01-02"
 keywords:
