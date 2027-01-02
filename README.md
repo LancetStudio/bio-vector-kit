@@ -7,12 +7,13 @@
 [English](./README.md) · [简体中文](./README_ZH.md)
 
 [![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/bio-vector-kit.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/bio-vector-kit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-active-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
 [![Open Vectors](https://img.shields.io/badge/Open_Biomedical_SVGs-9%2C078-4A90A4)](#open-access-asset-sources)
-[![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-6B5CE7)](#connect-to-your-ai-client)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-0EA5E9)](#quick-install)
 
 </div>
@@ -75,10 +76,14 @@ Before composing a figure, your AI agent searches **9,078 icons in English or Ch
 
 **Prerequisites:** **Node.js >= 22** (zero `npm install` runtime dependencies) and **Google Chrome, Chromium, or Microsoft Edge**.
 
-### Option 1 — One-Line Installer + Auto-Setup (macOS / Linux)
+### Option 1 — Install from npm (Recommended — macOS / Linux / Windows)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
+npm install -g bio-vector-kit
 biofig setup
+```
+Or run directly with zero install via **npx** (listed on the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit) as `io.github.LancetStudio/bio-vector-kit`):
+```bash
+npx -y bio-vector-kit
 ```
 `biofig setup` installs the portable `biorender-vector-composer` Agent Skill into `~/.agents/skills/` & `~/.claude/skills/` and registers the MCP server into detected AI clients (backing up any existing JSON config before modifying). Preview first with `biofig setup --dry-run`.
 
@@ -93,10 +98,10 @@ biofig setup
 gemini extensions install https://github.com/LancetStudio/bio-vector-kit
 ```
 
-### Option 4 — Install Globally via npm from GitHub
+### Option 4 — One-Line Shell Installer (macOS / Linux, No npm Publish Wait)
 ```bash
-npm install -g github:LancetStudio/bio-vector-kit
-biofig doctor
+curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
+biofig setup
 ```
 
 ### Option 5 — Agent Skills CLI (`skills.sh`)
@@ -130,11 +135,11 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 <summary><b>Claude Code CLI</b></summary>
 
 ```bash
-# If installed globally via install.sh or npm:
-claude mcp add -s user bio-vector-kit -- biofig mcp
+# Zero-install via npm / npx:
+claude mcp add -s user bio-vector-kit -- npx -y bio-vector-kit
 
-# Or directly from a cloned directory:
-claude mcp add -s user bio-vector-kit -- node --use-env-proxy /path/to/bio-vector-kit/src/mcp-server.mjs
+# Or if installed globally (`npm i -g bio-vector-kit`):
+claude mcp add -s user bio-vector-kit -- biofig mcp
 ```
 </details>
 
@@ -142,9 +147,9 @@ claude mcp add -s user bio-vector-kit -- node --use-env-proxy /path/to/bio-vecto
 <summary><b>OpenAI Codex CLI</b></summary>
 
 ```bash
+codex mcp add bio-vector-kit -- npx -y bio-vector-kit
+# Or if installed globally:
 codex mcp add bio-vector-kit -- biofig mcp
-# Or from a cloned directory:
-codex mcp add bio-vector-kit -- node --use-env-proxy /path/to/bio-vector-kit/src/mcp-server.mjs
 ```
 </details>
 
@@ -157,11 +162,8 @@ Add to your MCP config (`~/.cursor/mcp.json`, `claude_desktop_config.json`, or y
 {
   "mcpServers": {
     "bio-vector-kit": {
-      "command": "node",
-      "args": [
-        "--use-env-proxy",
-        "/absolute/path/to/bio-vector-kit/src/mcp-server.mjs"
-      ]
+      "command": "npx",
+      "args": ["-y", "bio-vector-kit"]
     }
   }
 }

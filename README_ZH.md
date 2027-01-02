@@ -7,12 +7,13 @@
 [English](./README.md) · [简体中文](./README_ZH.md)
 
 [![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/bio-vector-kit.svg?color=cb3837&logo=npm)](https://www.npmjs.com/package/bio-vector-kit)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-已上架-6B5CE7)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/零第三方依赖-0-brightgreen)](#极速安装)
 [![Open Vectors](https://img.shields.io/badge/开源生物医学矢量-9%2C078-4A90A4)](#开源合法素材库)
-[![MCP Compatible](https://img.shields.io/badge/MCP-原生支持-6B5CE7)](#接入你的-ai-工具)
 
 </div>
 
@@ -74,10 +75,14 @@
 
 **环境要求**：**Node.js >= 22**（零 `npm install` 第三方包依赖）＋ 本机已安装 **Chrome / Chromium / Edge**。
 
-### 方式 1：一行命令自动安装与环境自检（macOS / Linux，推荐）
+### 方式 1：通过 npm 一行安装并自动接入全部 AI 客户端（全平台推荐）
 ```bash
-curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
+npm install -g bio-vector-kit
 biofig setup
+```
+或者完全免安装，直接通过 **npx** 启动 MCP 服务（已正式上架 [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LancetStudio/bio-vector-kit)，编号 `io.github.LancetStudio/bio-vector-kit`）：
+```bash
+npx -y bio-vector-kit
 ```
 `biofig setup` 会自动将 `biorender-vector-composer` Skill 安装到 `~/.agents/skills/` 与 `~/.claude/skills/`，并自动向检测到的 AI 客户端注册 MCP（修改任何已有 JSON 配置前会自动生成 `.bak` 备份；可先运行 `biofig setup --dry-run` 预览）。
 
@@ -92,10 +97,10 @@ biofig setup
 gemini extensions install https://github.com/LancetStudio/bio-vector-kit
 ```
 
-### 方式 4：通过 npm 从 GitHub 安装全局命令
+### 方式 4：一键 Shell 安装脚本（macOS / Linux）
 ```bash
-npm install -g github:LancetStudio/bio-vector-kit
-biofig doctor
+curl -fsSL https://raw.githubusercontent.com/LancetStudio/bio-vector-kit/main/install.sh | bash
+biofig setup
 ```
 
 ### 方式 5：Agent Skills 标准 CLI（`skills.sh`）
@@ -129,11 +134,11 @@ node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone 
 <summary><b>Claude Code</b></summary>
 
 ```bash
-# 已安装全局 biofig 命令：
-claude mcp add -s user bio-vector-kit -- biofig mcp
+# 免安装直接用 npx 接入：
+claude mcp add -s user bio-vector-kit -- npx -y bio-vector-kit
 
-# 或从本地克隆目录直接接入：
-claude mcp add -s user bio-vector-kit -- node --use-env-proxy /你的路径/bio-vector-kit/src/mcp-server.mjs
+# 或全局安装后使用 biofig：
+claude mcp add -s user bio-vector-kit -- biofig mcp
 ```
 </details>
 
@@ -141,9 +146,9 @@ claude mcp add -s user bio-vector-kit -- node --use-env-proxy /你的路径/bio-
 <summary><b>OpenAI Codex CLI</b></summary>
 
 ```bash
+codex mcp add bio-vector-kit -- npx -y bio-vector-kit
+# 或全局安装后：
 codex mcp add bio-vector-kit -- biofig mcp
-# 或从本地克隆目录接入：
-codex mcp add bio-vector-kit -- node --use-env-proxy /你的路径/bio-vector-kit/src/mcp-server.mjs
 ```
 </details>
 
@@ -156,11 +161,8 @@ codex mcp add bio-vector-kit -- node --use-env-proxy /你的路径/bio-vector-ki
 {
   "mcpServers": {
     "bio-vector-kit": {
-      "command": "node",
-      "args": [
-        "--use-env-proxy",
-        "/你的绝对路径/bio-vector-kit/src/mcp-server.mjs"
-      ]
+      "command": "npx",
+      "args": ["-y", "bio-vector-kit"]
     }
   }
 }
