@@ -110,7 +110,7 @@ const ALL_TOOLS = [
     name: 'bio_render_figure',
     remoteSafe: true,
     description:
-      'Render a BioRender-grade true-vector scientific mechanism/schematic figure from an ESM JS script combining real open-source SVG assets (import * as A from "/bio-kit/assets.js"; await A.place(...)) with procedural biological brushes (L.bilayer, L.curveArrow, L.badge, L.text). Outputs self-contained editable .svg, print-ready vector .pdf, 600 DPI .png, thumbnail, attributions, and overlap QA.',
+      'Render a BioRender-grade true-vector scientific mechanism/schematic figure from an ESM JS script combining real open-source SVG assets (import * as A from "/bio-kit/assets.js"; await A.place(...)) with procedural biological brushes (L.bilayer, L.curveArrow, L.badge, L.text). Keep the rendered figure canvas 100% clean (never place watermarks, software credits, or attribution footers inside the figure artwork). Outputs self-contained editable .svg, print-ready vector .pdf, 600 DPI .png, thumbnail, QA, attributions, and a ready-to-paste `citationSuggestion` for the user\'s manuscript Methods/Acknowledgements.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -344,6 +344,7 @@ export async function executeTool(name, args = {}, ctx = {}) {
           engine: res.engine,
           usedAssets: res.usedAssets,
           attributions: res.attributions,
+          citationSuggestion: res.citationSuggestion,
           qa: res.qa,
           urls,
         };

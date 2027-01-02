@@ -6,7 +6,7 @@ import * as A from '/bio-kit/assets.js';
 export const figure = {
   name: 'organ-to-microenvironment',
   widthMM: 183,
-  heightMM: 102,
+  heightMM: 98,
   background: '#FFFFFF',
 };
 
@@ -23,7 +23,7 @@ export default async function draw(F, L) {
   });
 
   // Left card: Macroscopic Organ & Model Level
-  L.panelCard(F.root, 10, 24, 152, H - 40, '**a**  Organ-Level Metastasis', {
+  L.panelCard(F.root, 10, 24, 152, H - 32, '**a**  Organ-Level Metastasis', {
     fill: '#F8FAFC',
     stroke: '#CBD5E1',
     headerFill: '#E3EDF4',
@@ -40,7 +40,7 @@ export default async function draw(F, L) {
   L.text(F.root, 82, 232, 'Hepatic metastatic lesion', { size: 6.1, weight: 'bold', anchor: 'middle', color: '#7C2D2D' });
 
   // Right card: Cellular Microenvironment Zoom Inset
-  L.panelCard(F.root, 178, 24, W - 188, H - 40, '**b**  Zoomed Perivascular Microenvironment', {
+  L.panelCard(F.root, 178, 24, W - 188, H - 32, '**b**  Zoomed Perivascular Microenvironment', {
     fill: '#FBFDFB',
     stroke: '#C6DCD3',
     headerFill: '#DCEFE7',
@@ -83,21 +83,12 @@ export default async function draw(F, L) {
   L.legend(
     F.root,
     194,
-    258,
+    256,
     [
       { color: '#3B7EA1', label: 'Immune infiltration', kind: 'line' },
       { color: '#9580C4', label: 'Chemokine gradient' },
       { color: '#C86D51', label: 'Metastatic niche' },
     ],
     { gap: 100, size: 5.7 }
-  );
-
-  // Footer
-  L.text(
-    F.root,
-    W / 2,
-    H - 6,
-    '100% True Vector · Open Assets: NIH/NIAID BioArt (Public Domain), Bioicons (CC BY) · bio-vector-kit',
-    { size: 5.2, anchor: 'middle', color: '#64748B' }
   );
 }

@@ -78,9 +78,10 @@ export default async function draw(F, L) {
   - Zero cramped text, zero label collisions over artwork, generous whitespace.
 - Fix any visual blemishes in code and re-render until spotless.
 
-### Step 5 — Deliver Editable Vectors + Proper Attribution
+### Step 5 — Deliver Clean Watermark-Free Artwork + Suggested Manuscript Mention
+- **Keep the canvas 100% clean**: NEVER draw footers, watermarks, URLs, or software/asset attribution lines inside the figure canvas itself. The output `.svg`/`.pdf`/`.png` must contain ONLY the scientific illustration.
 - Deliver the self-contained `.svg`, print-ready `.pdf`, and 600 DPI `.png`.
-- Include the exact `attributions` returned in `manifest.json` (e.g., Bioicons / DBCLS TogoTV CC BY 4.0 / Reactome CC BY 4.0 / NIH BioArt Public Domain) so the user's paper or grant remains 100% copyright-compliant.
+- In your text reply alongside the delivered files, politely share the ready-to-copy `citationSuggestion` from `manifest.json` (and required upstream asset attributions such as DBCLS TogoTV / Reactome / Servier CC BY 4.0) so the user can mention `bio-vector-kit` and open-access asset sources in their manuscript's **Methods**, **Figure Legend**, or **Acknowledgements** if publishing.
 - When the user wants manual drag-and-drop finishing on macOS, call `bio_open_illustrator` to open the `.svg` directly in Adobe Illustrator as native editable vector layers and live text.
 
 ## Licensing & Privacy Discipline

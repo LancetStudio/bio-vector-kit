@@ -242,6 +242,14 @@ Every render automatically outputs exact required attributions in `manifest.json
 - **Want 100% offline usage?** Run `biofig sync --download-all` once, or archive your local cache with `biofig pack-mirror` to restore across your own machines via `BIO_VECTOR_MIRROR_URL`.
 - **Why does every SVG stay cleanly styled when combining 15 icons?** Our normalizer automatically strips `ns0:` XML namespace prefixes (common in NIH BioArt SVGs) and scopes every `id`, `url(#...)`, and `<style>` CSS class (`.cls-1`, `.st0`) per instance so embedded Illustrator SVGs never collide.
 
+## Citation & Academic Mention
+
+All generated figures are **100% clean and watermark-free** — `bio-vector-kit` never stamps banners or attribution footers onto your figure canvas.
+
+If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warmly encourage mentioning it in your **Methods** or **Acknowledgements** (every render outputs a ready-to-paste `citationSuggestion` inside `manifest.json`, and GitHub provides one-click BibTeX/APA via [`CITATION.cff`](./CITATION.cff)):
+
+> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+
 ## License
 
 Code in this repository is licensed under **GNU GPL-3.0-or-later**. See [LICENSE](./LICENSE).

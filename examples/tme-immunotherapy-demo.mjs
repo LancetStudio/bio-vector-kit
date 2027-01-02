@@ -11,7 +11,7 @@ import * as A from '/bio-kit/assets.js';
 export const figure = {
   name: 'tme-immunotherapy-demo',
   widthMM: 183,
-  heightMM: 112,
+  heightMM: 108,
   background: '#FFFFFF',
 };
 
@@ -46,7 +46,7 @@ export default async function draw(F, L) {
   const gap = 10;
   const panelW = (W - margin * 2 - gap) / 2; // ~244.37 pt
   const panelY = 26;
-  const panelH = H - panelY - 18; // ~273.5 pt
+  const panelH = H - panelY - 8; // ~272 pt
 
   const xA = margin;
   const xB = margin + panelW + gap;
@@ -463,17 +463,4 @@ export default async function draw(F, L) {
     px: 6,
     py: 2.5,
   });
-
-  // ── FOOTER ATTRIBUTION BAR ──────────────────────────────────────────────
-  L.text(
-    F.root,
-    W / 2,
-    H - 6,
-    '100% True Vector (SVG / PDF / 600 DPI PNG) · Open Assets: NIH/NIAID BioArt (Public Domain), Bioicons (CC BY), Reactome (CC BY 4.0) · bio-vector-kit',
-    {
-      size: 5.2,
-      anchor: 'middle',
-      color: '#64748B',
-    }
-  );
 }

@@ -7,7 +7,7 @@ import * as A from '/bio-kit/assets.js';
 export const figure = {
   name: 'intracellular-signaling',
   widthMM: 183,
-  heightMM: 108,
+  heightMM: 105,
   background: '#FFFFFF',
 };
 
@@ -25,12 +25,12 @@ export default async function draw(F, L) {
   });
 
   // Outer card frame
-  L.rect(F.root, 10, 23, W - 20, H - 39, { r: 8, fill: '#F8FBFC', stroke: '#CBD5E1', width: 0.85 });
+  L.rect(F.root, 10, 23, W - 20, H - 31, { r: 8, fill: '#F8FBFC', stroke: '#CBD5E1', width: 0.85 });
 
   // Extracellular tint band (top)
   const memY = 78;
   L.el(F.root, 'path', {
-    d: `M11,${memY + 8} Q${W / 2},${memY - 12} ${W - 11},${memY + 8} L${W - 11},${H - 24} Q${W - 11},${H - 17} ${W - 18},${H - 17} L18,${H - 17} Q11,${H - 17} 11,${H - 24} Z`,
+    d: `M11,${memY + 8} Q${W / 2},${memY - 12} ${W - 11},${memY + 8} L${W - 11},${H - 16} Q${W - 11},${H - 9} ${W - 18},${H - 9} L18,${H - 9} Q11,${H - 9} 11,${H - 16} Z`,
     fill: '#FDFBF7',
     stroke: 'none',
   });
@@ -135,13 +135,4 @@ export default async function draw(F, L) {
   await A.place(F.root, 'bioicons/intracellular-components/golgi-2d-1', 434, 248, { w: 56, palette });
   L.curveArrow(F.root, [[434, 212], [434, 229]], { color: '#334155', width: 1.0 });
   L.text(F.root, 434, 274, 'Golgi secretion', { size: 5.9, anchor: 'middle', color: '#475569' });
-
-  // Footer
-  L.text(
-    F.root,
-    W / 2,
-    H - 6,
-    '100% True Vector · Open Assets: Reactome (CC BY 4.0), NIH/NIAID BioArt (Public Domain), Bioicons (CC BY) · bio-vector-kit',
-    { size: 5.2, anchor: 'middle', color: '#64748B' }
-  );
 }

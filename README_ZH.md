@@ -236,6 +236,14 @@ docker compose up -d
 - **如何跨设备秒恢复全套离线缓存？** 在一台电脑跑完 `biofig sync --download-all` 后，运行 `biofig pack-mirror` 打包上传到自己的私有 Cloudflare R2 / S3 桶，新设备配置 `BIO_VECTOR_MIRROR_URL` 一行秒恢复。
 - **为什么混拼十几个不同来源的 SVG 不会串色或消失？** 内置清洗器会自动剥离 NIH BioArt 的 `ns0:` 命名空间前缀，并对每个 SVG 内部的 `id`、`url(#...)` 及 Illustrator 导出的 `.cls-1` / `.st0` CSS 类名做独立命名空间隔离。
 
+## 论文引用与致谢建议
+
+本工具生成的每一张图都是 **100% 纯净无水印的出版级画布**，不会在图面上印任何底部注释或软件角标。
+
+如果你使用 `bio-vector-kit` 绘制了论文、学位论文或基金申请书中的机制图/示意图，欢迎在正文的 **Methods（方法）** 或 **Acknowledgements（致谢）** 中顺带提及（每次渲染的 `manifest.json` 都会自动生成可直接复制的 `citationSuggestion`，点击仓库右侧 **Cite this repository** 也可一键获取 BibTeX / APA，见 [`CITATION.cff`](./CITATION.cff)）：
+
+> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+
 ## 开源协议
 
 本仓库全部自研代码采用 **GNU GPL-3.0-or-later** 协议开源，详见 [LICENSE](./LICENSE)。

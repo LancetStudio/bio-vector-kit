@@ -26,6 +26,7 @@
     "README.md",
     "README_ZH.md",
     "ASSETS_COMPLIANCE.md",
+    "CITATION.cff",
     "LICENSE"
   ],
   "publishConfig": {

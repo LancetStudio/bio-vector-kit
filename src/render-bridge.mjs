@@ -318,6 +318,9 @@ export async function renderFigure({
       `[...new Set([...document.querySelectorAll('[data-bio-asset]')].map(e => e.getAttribute('data-bio-asset')))]`
     );
     const attributions = [...new Set(usedAssetIds.map((id) => getAssetById(id)?.attribution).filter(Boolean))];
+    const citationSuggestion = attributions.length > 0
+      ? `Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from ${attributions.join('; ')}.`
+      : 'Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit).';
 
     const qa = await cdp.evaluate(`(() => {
       const svg = document.querySelector('#host svg');
@@ -364,7 +367,7 @@ export async function renderFigure({
     outputs.thumb = thumbPath;
 
     const manifestPath = join(out, 'manifest.json');
-    const fullManifest = { ...manifest, usedAssets: usedAssetIds, attributions, qa, engine: foundation ? 'schematic-figure+bio-kit' : 'standalone+bio-kit' };
+    const fullManifest = { ...manifest, usedAssets: usedAssetIds, attributions, citationSuggestion, qa, engine: foundation ? 'schematic-figure+bio-kit' : 'standalone+bio-kit' };
     writeFileSync(manifestPath, JSON.stringify(fullManifest, null, 2), 'utf8');
     outputs.manifest = manifestPath;
 
@@ -376,6 +379,7 @@ export async function renderFigure({
       engine: fullManifest.engine,
       usedAssets: usedAssetIds,
       attributions,
+      citationSuggestion,
       qa,
       outputs,
     };

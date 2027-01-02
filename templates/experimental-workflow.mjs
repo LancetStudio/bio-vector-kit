@@ -6,7 +6,7 @@ import * as A from '/bio-kit/assets.js';
 export const figure = {
   name: 'experimental-workflow',
   widthMM: 183,
-  heightMM: 76,
+  heightMM: 72,
   background: '#FFFFFF',
 };
 
@@ -65,7 +65,7 @@ export default async function draw(F, L) {
   const gap = 14;
   const cardW = (W - margin * 2 - gap * 3) / 4; // ~114 pt
   const cardY = 24;
-  const cardH = H - 40; // ~175 pt
+  const cardH = H - 32; // ~172 pt
 
   const cards = [];
   for (let i = 0; i < steps.length; i++) {
@@ -114,13 +114,4 @@ export default async function draw(F, L) {
 
   // Step 4 artwork: Next-Gen Sequencer
   await A.place(F.root, 'niaid-bioart/general/next-gen-sequencer', cards[3].x + cardW * 0.50, cardY + 76, { w: 76, palette, shadow: true });
-
-  // Footer
-  L.text(
-    F.root,
-    W / 2,
-    H - 5.5,
-    '100% True Vector · Open Assets: NIH/NIAID BioArt Source (Public Domain) · bio-vector-kit',
-    { size: 5.2, anchor: 'middle', color: '#64748B' }
-  );
 }
