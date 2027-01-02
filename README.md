@@ -7,6 +7,7 @@
 [English](./README.md) · [简体中文](./README_ZH.md)
 
 [![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
@@ -244,11 +245,24 @@ Every render automatically outputs exact required attributions in `manifest.json
 
 ## Citation & Academic Mention
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
+
 All generated figures are **100% clean and watermark-free** — `bio-vector-kit` never stamps banners or attribution footers onto your figure canvas.
 
-If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warmly encourage mentioning it in your **Methods** or **Acknowledgements** (every render outputs a ready-to-paste `citationSuggestion` inside `manifest.json`, and GitHub provides one-click BibTeX/APA via [`CITATION.cff`](./CITATION.cff)):
+If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warmly encourage citing it in your **Methods**, **Acknowledgements**, or **References** (every render outputs a ready-to-paste `citationSuggestion` inside `manifest.json`, and GitHub provides one-click citation export via [`CITATION.cff`](./CITATION.cff)):
 
-> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+
+```bibtex
+@software{lancetstudio_bio_vector_kit,
+  author       = {LancetStudio},
+  title        = {{bio-vector-kit}: Zero-Dependency True-Vector Scientific Illustration Toolkit for AI Agents},
+  year         = 2027,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25887985},
+  url          = {https://doi.org/10.5281/zenodo.25887985}
+}
+```
 
 ## License
 

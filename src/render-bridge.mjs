@@ -319,8 +319,8 @@ export async function renderFigure({
     );
     const attributions = [...new Set(usedAssetIds.map((id) => getAssetById(id)?.attribution).filter(Boolean))];
     const citationSuggestion = attributions.length > 0
-      ? `Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from ${attributions.join('; ')}.`
-      : 'Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit).';
+      ? `Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985) incorporating open-access vector assets from ${attributions.join('; ')}.`
+      : 'Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985).';
 
     const qa = await cdp.evaluate(`(() => {
       const svg = document.querySelector('#host svg');

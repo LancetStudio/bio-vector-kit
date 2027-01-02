@@ -7,6 +7,7 @@
 [English](./README.md) · [简体中文](./README_ZH.md)
 
 [![CI](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/LancetStudio/bio-vector-kit/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/零第三方依赖-0-brightgreen)](#极速安装)
@@ -238,11 +239,24 @@ docker compose up -d
 
 ## 论文引用与致谢建议
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25887985.svg)](https://doi.org/10.5281/zenodo.25887985)
+
 本工具生成的每一张图都是 **100% 纯净无水印的出版级画布**，不会在图面上印任何底部注释或软件角标。
 
-如果你使用 `bio-vector-kit` 绘制了论文、学位论文或基金申请书中的机制图/示意图，欢迎在正文的 **Methods（方法）** 或 **Acknowledgements（致谢）** 中顺带提及（每次渲染的 `manifest.json` 都会自动生成可直接复制的 `citationSuggestion`，点击仓库右侧 **Cite this repository** 也可一键获取 BibTeX / APA，见 [`CITATION.cff`](./CITATION.cff)）：
+如果你使用 `bio-vector-kit` 绘制了论文、学位论文或基金申请书中的机制图/示意图，欢迎在正文的 **Methods（方法）**、**Acknowledgements（致谢）** 或 **References（参考文献）** 中引用（每次渲染的 `manifest.json` 都会自动生成可直接复制的 `citationSuggestion`，点击仓库右侧 **Cite this repository** 也可一键导出 BibTeX / APA，见 [`CITATION.cff`](./CITATION.cff)）：
 
-> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+> *"Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985) incorporating open-access vector assets from NIH/NIAID BioArt Source, Bioicons, and Reactome Icon Library."*
+
+```bibtex
+@software{lancetstudio_bio_vector_kit,
+  author       = {LancetStudio},
+  title        = {{bio-vector-kit}: Zero-Dependency True-Vector Scientific Illustration Toolkit for AI Agents},
+  year         = 2027,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25887985},
+  url          = {https://doi.org/10.5281/zenodo.25887985}
+}
+```
 
 ## 开源协议
 
