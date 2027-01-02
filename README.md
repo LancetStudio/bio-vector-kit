@@ -266,7 +266,7 @@ If `bio-vector-kit` helps create figures for a paper, thesis, or grant, we warml
 
 ```bibtex
 @software{lancetstudio_bio_vector_kit,
-  author       = {LancetStudio},
+  author       = {{Lancet Studio}},
   title        = {{bio-vector-kit}: Zero-Dependency True-Vector Scientific Illustration Toolkit for AI Agents},
   year         = 2027,
   publisher    = {Zenodo},

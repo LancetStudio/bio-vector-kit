@@ -4,7 +4,7 @@ message: "If you use bio-vector-kit to create figures for a manuscript, grant, o
 type: software
 abstract: "A zero-dependency Node.js toolkit (stdio & Streamable HTTP MCP Server, OpenAPI 3.1 REST API, Agent Skill, and CLI) that equips AI coding and research agents to compose BioRender-grade, watermark-free true-vector scientific figures (native editable SVG, print PDF, 600 DPI PNG) from 9,078 lazily indexed open-access biomedical SVGs with journal palette harmonization and automated typography overlap QA."
 authors:
-  - name: "LancetStudio"
+  - name: "Lancet Studio"
 repository-code: "https://github.com/LancetStudio/bio-vector-kit"
 url: "https://github.com/LancetStudio/bio-vector-kit"
 doi: "10.5281/zenodo.25887985"

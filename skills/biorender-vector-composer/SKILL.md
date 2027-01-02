@@ -9,7 +9,7 @@ description: >
   diagrams, SCI graphical abstracts, NSFC grant schematics, or editable SVG/PDF/AI biology figures.
 compatibility: Requires Node.js >= 22 and Chrome, Chromium, or Edge installed locally.
 metadata:
-  author: LancetStudio
+  author: Lancet Studio
   version: "0.3.0"
   repository: https://github.com/LancetStudio/bio-vector-kit
 ---

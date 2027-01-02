@@ -3,7 +3,7 @@
   "name": "bio-vector-kit",
   "description": "BioRender-grade true-vector scientific illustration MCP server & Agent Skill powered by 9,000+ open-source biomedical SVGs.",
   "owner": {
-    "name": "LancetStudio",
+    "name": "Lancet Studio",
     "url": "https://github.com/LancetStudio"
   },
   "plugins": [

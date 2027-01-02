@@ -4,7 +4,7 @@
   "description": "Zero-dependency AI-native BioRender-grade true-vector scientific illustration toolkit (stdio & Remote Streamable HTTP MCP Server, OpenAPI 3.1 REST API, Agent Skill, Gemini CLI Extension, Claude Code Plugin, and CLI). Combines 9,078 lazily indexed open-access biomedical SVGs (Bioicons, Reactome Icon Library, DBCLS TogoTV, NIH/NIAID BioArt Source) with procedural biological brushes, journal palette harmonization, 4 visually verified templates, and automated typography QA to render watermark-free native editable SVG, vector PDF, and 600 DPI PNG figures.",
   "creators": [
     {
-      "name": "LancetStudio"
+      "name": "Lancet Studio"
     }
   ],
   "license": "GPL-3.0-or-later",

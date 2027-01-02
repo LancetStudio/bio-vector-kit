@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "description": "Zero-dependency BioRender-grade true-vector scientific illustration MCP server and Agent Skill.",
   "author": {
-    "name": "LancetStudio",
+    "name": "Lancet Studio",
     "url": "https://github.com/LancetStudio/bio-vector-kit"
   },
   "license": "GPL-3.0-or-later",
