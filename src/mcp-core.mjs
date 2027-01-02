@@ -16,7 +16,7 @@ import { findChrome, findSchematicFoundation, getAssetsDir, getDataHome } from '
 
 export const SERVER_INFO = {
   name: 'bio-vector-kit',
-  version: '0.3.0',
+  version: '0.3.1',
 };
 
 const ALL_TOOLS = [

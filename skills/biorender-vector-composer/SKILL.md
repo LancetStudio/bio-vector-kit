@@ -10,7 +10,7 @@ description: >
 compatibility: Requires Node.js >= 22 and Chrome, Chromium, or Edge installed locally.
 metadata:
   author: Lancet Studio
-  version: "0.3.0"
+  version: "0.3.1"
   repository: https://github.com/LancetStudio/bio-vector-kit
 ---
 

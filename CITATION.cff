@@ -16,7 +16,7 @@ identifiers:
     value: "10.5281/zenodo.25887986"
     description: "Zenodo Version DOI for v0.3.0"
 license: "Apache-2.0"
-version: "0.3.0"
+version: "0.3.1"
 date-released: "2027-01-02"
 keywords:
   - scientific-illustration

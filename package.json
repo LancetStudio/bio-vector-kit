@@ -1,6 +1,6 @@
 {
   "name": "bio-vector-kit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "mcpName": "io.github.LancetStudio/bio-vector-kit",
   "description": "Zero-dependency AI-native BioRender-grade true-vector scientific illustration MCP server (stdio + Streamable HTTP/OpenAPI), Agent Skill, and 9,078 open biomedical SVG composer.",
   "type": "module",
