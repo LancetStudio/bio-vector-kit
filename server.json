@@ -2,7 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.LancetStudio/bio-vector-kit",
   "title": "bio-vector-kit",
-  "description": "Zero-dependency BioRender-grade true-vector scientific illustration MCP server powered by 9,078 open-source biomedical SVGs (Bioicons, TogoTV, Reactome, NIH/NIAID BioArt).",
+  "description": "BioRender-grade true-vector scientific figure MCP server with 9,078 open biomedical SVGs.",
+  "websiteUrl": "https://github.com/LancetStudio/bio-vector-kit",
   "repository": {
     "url": "https://github.com/LancetStudio/bio-vector-kit",
     "source": "github"
@@ -11,7 +12,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "@lancetstudio/bio-vector-kit",
+      "identifier": "bio-vector-kit",
       "version": "0.3.0",
       "transport": {
         "type": "stdio"
