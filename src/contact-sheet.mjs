@@ -82,7 +82,9 @@ export async function renderContactSheet({
 
     const cardsHtml = validLoaded.map(({ rec, raw }, idx) => {
       let svg = raw;
-      if (palette || tint) {
+      const isLancetCore = Boolean(rec?.bundledCore || rec?.source === 'lancet-core');
+      const preserveNativeBiorender = isLancetCore && palette === 'biorender' && !tint;
+      if ((palette || tint) && !preserveNativeBiorender) {
         svg = recolorSvg(svg, { palette, tint });
       }
       const pref = `cs${idx}`;

@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.LancetStudio/bio-vector-kit",
   "title": "bio-vector-kit",
-  "description": "BioRender-grade true-vector scientific figure MCP server with 9,078 open biomedical SVGs.",
+  "description": "BioRender-grade true-vector scientific figure MCP server: 300 unified SVGs + 9,078 open fallbacks.",
   "websiteUrl": "https://github.com/LancetStudio/bio-vector-kit",
   "repository": {
     "url": "https://github.com/LancetStudio/bio-vector-kit",
     "source": "github"
   },
-  "version": "0.4.0",
+  "version": "0.5.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "bio-vector-kit",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "transport": {
         "type": "stdio"
       },

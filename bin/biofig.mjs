@@ -2,7 +2,7 @@
 // Unified CLI for bio-vector-kit:
 //   biofig stats
 //   biofig sync [--sources bioicons,togotv,reactome,niaid-bioart,servier-smart] [--limit N] [--mirror URL]
-//   biofig search "<query>" [--source S] [--category C] [--limit N]
+//   biofig search "<query>" [--source S] [--category C] [--include-external] [--limit N]
 //   biofig preview <id1> <id2> ... [--palette biorender|nature|cell|nsfc] [--out preview.png]
 //   biofig render <figure.mjs> [--out out/] [--dpi 600] [--transparent]
 //   biofig pack-mirror <out.tar.gz>
@@ -71,7 +71,8 @@ Commands:
   biofig stats                                  Show local asset catalog statistics & themes
   biofig sync [--sources a,b] [--download-all]  Refresh URL index (fast, lazy fetch) or download all SVGs offline
   biofig sync --mirror <tar.gz URL>             Restore pre-normalized assets from personal mirror (e.g. R2)
-  biofig search "<query>" [--source S]          Bilingual (ZH/EN) biomedical SVG asset search
+  biofig search "<query>" [--source S] [--include-external]
+                                                Bilingual (ZH/EN) SVG search (defaults to 300 unified BioRender lancet-core SVGs; --include-external adds 9,078 fallback)
   biofig preview <id1> <id2> ... [--palette P]  Render visual contact sheet PNG of candidate SVGs
   biofig templates                              List built-in BioRender-style publication templates
   biofig template <id> [--out fig.mjs]          Print or copy a template script to customize
@@ -117,6 +118,8 @@ try {
         {
           dataHome: getDataHome(),
           updatedAt: cat.updatedAt,
+          lancetCore: cat.stats?.lancetCore,
+          externalFallback: cat.stats?.externalFallback ?? 0,
           stats: cat.stats,
           themes: Object.keys(themes),
           companionFoundation: Boolean(findSchematicFoundation()),
@@ -141,7 +144,10 @@ try {
     const res = searchCatalog(q, {
       source: flags.source,
       category: flags.category,
+      style: typeof flags.style === 'string' ? flags.style : 'all',
+      includeExternal: Boolean(flags['include-external']),
       pureVectorOnly: flags['include-raster'] ? false : true,
+      includeShareAlike: Boolean(flags['include-share-alike']),
       limit: flags.limit ? Number(flags.limit) : 20,
     });
     console.log(JSON.stringify(res, null, 2));

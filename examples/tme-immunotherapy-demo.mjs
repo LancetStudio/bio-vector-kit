@@ -1,7 +1,7 @@
-// Showcase demonstration figure for bio-vector-kit (runs 100% standalone, zero external dependencies).
-// Combines real medical-illustrator open-source SVGs (NIH/NIAID BioArt, Bioicons, Reactome)
-// harmonized to the BioRender Classic palette with procedural curved phospholipid bilayers,
-// transmembrane checkpoint complexes, perforin pores, and publication-grade vector typography.
+// Showcase demonstration figure for bio-vector-kit (runs 100% standalone & offline).
+// Built with the bundled BioRender-style pure-vector `lancet-core/*` library combined with
+// curved phospholipid bilayers, perforin pore, and biologically exact PD-1/PD-L1 checkpoint
+// blockade -> 100% editable pure-vector SVG & PDF with zero embedded bitmaps.
 //
 // Reproduce:
 //   node ./bin/biofig.mjs render ./examples/tme-immunotherapy-demo.mjs --standalone --out ./docs/assets --dpi 600
@@ -15,33 +15,11 @@ export const figure = {
   background: '#FFFFFF',
 };
 
-function drawPerforinPore(L, parent, cx, cy) {
-  const g = L.group(parent, { id: 'perforin-pore' });
-  // Barrel staves spanning the phospholipid bilayer
-  for (const dx of [-6.5, -3.3, 0, 3.3, 6.5]) {
-    L.rect(g, cx + dx - 1.3, cy - 8.5, 2.6, 17, {
-      r: 1.3,
-      fill: '#5299B0',
-      stroke: '#255263',
-      width: 0.55,
-    });
-  }
-  L.rect(g, cx - 2.2, cy - 7.5, 4.4, 15, { r: 1, fill: '#E8F4F8', stroke: 'none', opacity: 0.85 });
-}
-
-function drawGranules(L, parent, pts, color = '#D96B6B') {
-  const g = L.group(parent);
-  for (const [x, y, r] of pts) {
-    L.circle(g, x, y, r, { fill: color, stroke: '#8C3232', width: 0.4, opacity: 0.92 });
-  }
-}
-
 export default async function draw(F, L) {
   const palette = 'biorender';
   const W = F.W; // 518.74 pt
-  const H = F.H; // 317.48 pt
+  const H = F.H; // 306.14 pt
 
-  // Subtle outer frame & two balanced comparison panels (a | b)
   const margin = 10;
   const gap = 10;
   const panelW = (W - margin * 2 - gap) / 2; // ~244.37 pt
@@ -57,56 +35,37 @@ export default async function draw(F, L) {
     weight: 'bold',
     anchor: 'middle',
     color: '#1E293B',
+    role: 'panel',
   });
 
-  // ── PANEL A BACKGROUND ──────────────────────────────────────────────────
-  L.rect(F.root, xA, panelY, panelW, panelH, {
+  // ── PANEL A & B 2.5D COMPARISON CARDS ───────────────────────────────────
+  L.panelCard(F.root, xA, panelY, panelW, panelH, '**a**   Untreated TME — Immune Evasion', {
     r: 7,
+    headerH: 18,
+    titleSize: 7.8,
     fill: '#FDF9F8',
     stroke: '#E4CBC5',
-    width: 0.85,
-  });
-  // Panel A top header strip
-  L.rect(F.root, xA, panelY, panelW, 18, {
-    r: 7,
-    fill: '#F3DFDA',
-    stroke: 'none',
-  });
-  L.rect(F.root, xA, panelY + 11, panelW, 7, { fill: '#F3DFDA', stroke: 'none' });
-  L.text(F.root, xA + 8, panelY + 12, '**a**   Untreated TME — Immune Evasion', {
-    size: 7.8,
-    color: '#7C2D2D',
-    role: 'panel',
+    headerFill: '#F3DFDA',
+    titleColor: '#7C2D2D',
   });
 
-  // ── PANEL B BACKGROUND ──────────────────────────────────────────────────
-  L.rect(F.root, xB, panelY, panelW, panelH, {
+  L.panelCard(F.root, xB, panelY, panelW, panelH, '**b**   Anti-PD-1 Blockade — Cytotoxic Killing', {
     r: 7,
+    headerH: 18,
+    titleSize: 7.8,
     fill: '#F5FBF9',
     stroke: '#BFDCD3',
-    width: 0.85,
-  });
-  L.rect(F.root, xB, panelY, panelW, 18, {
-    r: 7,
-    fill: '#D8EFE7',
-    stroke: 'none',
-  });
-  L.rect(F.root, xB, panelY + 11, panelW, 7, { fill: '#D8EFE7', stroke: 'none' });
-  L.text(F.root, xB + 8, panelY + 12, '**b**   Anti-PD-1 Blockade — Cytotoxic Killing', {
-    size: 7.8,
-    color: '#1D5B4B',
-    role: 'panel',
+    headerFill: '#D8EFE7',
+    titleColor: '#1D5B4B',
   });
 
   // ── CYTOPLASM SHADED REGIONS (LOWER HALF OF EACH PANEL) ─────────────────
   const memY = panelY + 132;
-  // Panel A intact tumor cytoplasm
   L.el(F.root, 'path', {
     d: `M${xA + 4},${memY + 8} Q${xA + panelW / 2},${memY - 12} ${xA + panelW - 4},${memY + 8} L${xA + panelW - 4},${panelY + panelH - 5} Q${xA + panelW - 4},${panelY + panelH - 1} ${xA + panelW - 9},${panelY + panelH - 1} L${xA + 9},${panelY + panelH - 1} Q${xA + 4},${panelY + panelH - 1} ${xA + 4},${panelY + panelH - 5} Z`,
     fill: '#F9ECE8',
     stroke: 'none',
   });
-  // Panel B apoptotic tumor cytoplasm (cooler stressed tint)
   L.el(F.root, 'path', {
     d: `M${xB + 4},${memY + 8} Q${xB + panelW / 2},${memY - 12} ${xB + panelW - 4},${memY + 8} L${xB + panelW - 4},${panelY + panelH - 5} Q${xB + panelW - 4},${panelY + panelH - 1} ${xB + panelW - 9},${panelY + panelH - 1} L${xB + 9},${panelY + panelH - 1} Q${xB + 4},${panelY + panelH - 1} ${xB + 4},${panelY + panelH - 5} Z`,
     fill: '#EDF4F7',
@@ -117,80 +76,39 @@ export default async function draw(F, L) {
   // PANEL A: UNTREATED TME (IMMUNE EVASION)
   // ════════════════════════════════════════════════════════════════════════
 
-  // Top-left anatomical origin inset: lung lesion (Reactome CC BY 4.0)
-  L.rect(F.root, xA + 7, panelY + 23, 48, 48, {
+  // Top-left anatomical origin inset: human lungs
+  const insetA = L.group(F.root);
+  insetA.setAttribute('data-label-container', 'true');
+  L.rect(insetA, xA + 7, panelY + 23, 46, 46, {
     r: 5,
     fill: '#FFFFFF',
     stroke: '#E2D0CC',
     width: 0.65,
   });
-  await A.place(F.root, 'reactome/human-tissue/r-ico-013971', xA + 31, panelY + 44, {
-    w: 34,
+  await A.place(insetA, 'lancet-core/tissue/lung-organ', xA + 30, panelY + 42, {
+    w: 32,
     palette,
   });
-  L.text(F.root, xA + 31, panelY + 66.5, 'Tumor niche', {
+  L.text(insetA, xA + 30, panelY + 64.5, 'Tumor niche', {
     size: 5.5,
     anchor: 'middle',
     color: '#64748B',
   });
 
-  // Blood vessel supplying immunosuppressive niche (NIH BioArt PD)
-  await A.place(F.root, 'niaid-bioart/anatomy/blood-vessel', xA + 190, panelY + 32, {
-    w: 64,
+  // Tumor vasculature cutaway
+  await A.place(F.root, 'lancet-core/tissue/blood-vessel', xA + 190, panelY + 34, {
+    w: 62,
     palette,
     rotate: -2,
   });
-  L.text(F.root, xA + 190, panelY + 55, 'Tumor vasculature', {
+  L.text(F.root, xA + 190, panelY + 54, 'Tumor vasculature', {
     size: 5.6,
     anchor: 'middle',
     color: '#64748B',
   });
 
-  // Exhausted CD8+ T cell (muted grey-blue tint) positioned close to synapse
-  await A.place(F.root, 'niaid-bioart/immunology/t-cell-2', xA + 96, panelY + 78, {
-    w: 44,
-    tint: '#8D99AE',
-    shadow: true,
-    F,
-    name: 'exhT',
-  });
-  L.text(F.root, xA + 96, panelY + 49, 'Exhausted CD8^{+} T cell', {
-    size: 6.5,
-    weight: 'bold',
-    anchor: 'middle',
-    color: '#475569',
-  });
-
-  // M2 immunosuppressive TAM (NIH BioArt PD)
-  await A.place(F.root, 'niaid-bioart/immunology/macrophage-2', xA + 196, panelY + 86, {
-    w: 50,
-    palette,
-    shadow: true,
-    F,
-    name: 'tam',
-  });
-  L.text(F.root, xA + 196, panelY + 120, 'M2-like TAM', {
-    size: 6.3,
-    weight: 'bold',
-    anchor: 'middle',
-    color: '#5B4E7A',
-  });
-
-  // Inhibitory cytokine secretion from TAM -> T cell
-  L.curveArrow(F.root, [[xA + 168, panelY + 83], [xA + 146, panelY + 78], [xA + 123, panelY + 78]], {
-    color: '#9580C4',
-    width: 1.0,
-    end: 'bar',
-    dash: [2.5, 2],
-  });
-  L.text(F.root, xA + 146, panelY + 71, 'IL-10 / TGF-β', {
-    size: 5.7,
-    anchor: 'middle',
-    color: '#6B5A94',
-  });
-
   // Curved phospholipid bilayer (Tumor cell membrane)
-  L.bilayer(
+  const bilayerA = L.bilayer(
     F.root,
     [
       [xA + 8, memY + 7],
@@ -206,17 +124,28 @@ export default async function draw(F, L) {
     color: '#8C6239',
   });
 
-  // PD-1 (anchored from T cell membrane) engaging PD-L1 (spanning tumor bilayer)
-  await A.place(F.root, 'niaid-bioart/molecular/receptor-2', xA + 96, memY - 19, {
-    h: 19,
-    tint: '#7A869A',
-    rotate: 180,
+  // Zero-gap PD-1 (top, exhausted T cell) <-> PD-L1 (bottom, tumor membrane) complex!
+  // Deepened PD-L1 stalk traverses the phospholipid bilayer completely and exposes a short intracellular tail.
+  const memPtA = bilayerA.pointAt(0.415);
+  await A.place(F.root, 'lancet-core/molecules/pd1-pdl1-checkpoint', memPtA.x, (panelY + 94 + memPtA.y + 8) / 2, {
+    h: 50,
+    palette,
   });
-  await A.place(F.root, 'niaid-bioart/molecular/receptor-2', xA + 96, memY - 1, {
-    h: 19,
-    tint: '#D96B6B',
+
+  // Exhausted CD8+ T cell centered vertically above PD-1/PD-L1
+  await A.place(F.root, 'lancet-core/cells/exhausted-t-cell', memPtA.x, panelY + 77, {
+    w: 40,
+    palette,
+    shadow: true,
   });
-  L.badge(F.root, xA + 50, memY - 14, 'PD-1 / PD-L1', {
+  L.text(F.root, memPtA.x, panelY + 49, 'Exhausted CD8^{+} T cell', {
+    size: 6.3,
+    weight: 'bold',
+    anchor: 'middle',
+    color: '#475569',
+  });
+
+  L.badge(F.root, xA + 52, panelY + 112, 'PD-1 / PD-L1', {
     size: 5.8,
     fill: '#FDE8E8',
     stroke: '#D96B6B',
@@ -225,54 +154,98 @@ export default async function draw(F, L) {
     py: 2,
   });
 
-  // Blocked cytotoxicity signal (clear gap before label)
-  L.curveArrow(F.root, [[xA + 114, panelY + 98], [xA + 123, memY - 16]], {
+  // M2-like immunosuppressive TAM macrophage
+  await A.place(F.root, 'lancet-core/cells/macrophage', xA + 194, panelY + 86, {
+    w: 46,
+    palette,
+    shadow: true,
+  });
+  L.text(F.root, xA + 194, panelY + 117, 'M2-like TAM', {
+    size: 6.2,
+    weight: 'bold',
+    anchor: 'middle',
+    color: '#7E4D1F',
+  });
+
+  // Inhibitory cytokine secretion from TAM -> T cell (guiding T-bar drawn underneath floating particles)
+  L.peptideStream(
+    F.root,
+    [
+      [xA + 170, panelY + 82],
+      [xA + 146, panelY + 78],
+      [xA + 125, panelY + 79],
+    ],
+    {
+      material: 'purple',
+      species: [
+        { color: '#9D88CC', stroke: '#584486', shape: 'sphere' },
+        { color: '#B7A4DF', stroke: '#665294', shape: 'capsule', scale: 0.85 },
+      ],
+      plume: true,
+      count: 5,
+      r: 1.4,
+      jitter: 1.4,
+      arrowColor: '#8E7DBE',
+      arrowWidth: 1.0,
+      end: 'bar',
+      dash: [2.5, 2],
+      seed: 29,
+    }
+  );
+  L.text(F.root, xA + 148, panelY + 69, 'IL-10 / TGF-β', {
+    size: 5.6,
+    anchor: 'middle',
+    color: '#5D4B8C',
+  });
+
+  // Blocked cytotoxicity T-bar
+  L.curveArrow(F.root, [[xA + 117, panelY + 94], [xA + 126, memY - 14]], {
     color: '#C53030',
-    width: 1.1,
+    width: 1.05,
     end: 'bar',
   });
-  L.text(F.root, xA + 152, memY - 15, 'TCR inhibited', {
-    size: 5.8,
+  L.text(F.root, xA + 150, memY - 14, 'TCR inhibited', {
+    size: 5.7,
     anchor: 'middle',
     color: '#9B2C2C',
   });
 
-  // Healthy tumor intracellular organelles (Bioicons + NIH BioArt)
-  await A.place(F.root, 'bioicons/intracellular-components/nucleus', xA + 62, panelY + 214, {
-    w: 58,
+  // Healthy tumor intracellular organelles
+  await A.place(F.root, 'lancet-core/organelles/nucleus', xA + 58, panelY + 210, {
+    w: 56,
     palette,
-    shadow: true,
   });
-  L.text(F.root, xA + 62, panelY + 250, 'Intact nucleus', {
+  L.text(F.root, xA + 58, panelY + 247, 'Intact nucleus', {
     size: 6.0,
     anchor: 'middle',
     color: '#475569',
   });
 
-  await A.place(F.root, 'niaid-bioart/molecular/mitochondria', xA + 144, panelY + 195, {
+  await A.place(F.root, 'lancet-core/organelles/mitochondria-healthy', xA + 140, panelY + 193, {
     w: 54,
     palette,
     rotate: -12,
     shadow: true,
   });
-  L.text(F.root, xA + 144, panelY + 217, 'Healthy mitochondria', {
+  L.text(F.root, xA + 140, panelY + 221, 'Healthy mitochondria', {
     size: 5.9,
     anchor: 'middle',
     color: '#7C5332',
   });
 
-  await A.place(F.root, 'bioicons/intracellular-components/golgi-2d-1', xA + 206, panelY + 218, {
-    w: 44,
+  await A.place(F.root, 'lancet-core/organelles/golgi-apparatus', xA + 205, panelY + 211, {
+    w: 48,
     palette,
+    shadow: true,
   });
-  L.text(F.root, xA + 206, panelY + 239, 'Golgi', {
+  L.text(F.root, xA + 205, panelY + 239, 'Golgi', {
     size: 5.8,
     anchor: 'middle',
     color: '#475569',
   });
 
-  L.badge(F.root, xA + 158, panelY + 254, 'ATP maintenance & Tumor survival', {
-    size: 6.1,
+  L.badge(F.root, xA + 156, panelY + 256, 'ATP maintenance & Tumor survival', {
+    size: 6.0,
     fill: '#F7E3DE',
     stroke: '#C9897B',
     color: '#7C2D2D',
@@ -284,68 +257,21 @@ export default async function draw(F, L) {
   // PANEL B: ANTI-PD-1 BLOCKADE (CYTOTOXIC REPROGRAMMING)
   // ════════════════════════════════════════════════════════════════════════
 
-  // Antigen-presenting Dendritic Cell priming T cell (NIH BioArt PD)
-  await A.place(F.root, 'niaid-bioart/immunology/dendritic-cell-3', xB + 46, panelY + 62, {
-    w: 56,
-    palette,
-    shadow: true,
-  });
-  L.text(F.root, xB + 46, panelY + 95, 'cDC1 priming', {
-    size: 6.1,
-    weight: 'bold',
-    anchor: 'middle',
-    color: '#9A5B25',
-  });
-
-  // Activated CD8+ CTL (vibrant BioRender teal-green)
-  await A.place(F.root, 'niaid-bioart/immunology/t-cell-2', xB + 128, panelY + 66, {
-    w: 46,
-    palette,
-    shadow: true,
-  });
-  L.text(F.root, xB + 128, panelY + 37, 'Activated CD8^{+} CTL', {
-    size: 6.6,
-    weight: 'bold',
-    anchor: 'middle',
-    color: '#1D5B4B',
-  });
-
-  // Priming arrow DC -> CTL
-  L.curveArrow(F.root, [[xB + 74, panelY + 62], [xB + 101, panelY + 64]], {
-    color: '#C77B3A',
-    width: 1.0,
-  });
-  L.text(F.root, xB + 88, panelY + 55, 'IL-12', {
-    size: 5.7,
-    anchor: 'middle',
-    color: '#9A5B25',
-  });
-
-  // Synergistic NK cell (NIH BioArt PD) + IFN-gamma synergy arrow
-  await A.place(F.root, 'niaid-bioart/immunology/natural-killer-cell-2', xB + 206, panelY + 66, {
+  // Antigen-presenting Dendritic Cell priming T cell
+  await A.place(F.root, 'lancet-core/cells/dendritic-cell', xB + 42, panelY + 64, {
     w: 50,
     palette,
     shadow: true,
   });
-  L.text(F.root, xB + 206, panelY + 96, 'NK cell', {
-    size: 6.2,
+  L.text(F.root, xB + 42, panelY + 95, 'cDC1 priming', {
+    size: 6.0,
     weight: 'bold',
     anchor: 'middle',
-    color: '#2B6482',
-  });
-  L.curveArrow(F.root, [[xB + 180, panelY + 66], [xB + 155, panelY + 66]], {
-    color: '#4A90A4',
-    width: 0.95,
-    dash: [2.5, 1.8],
-  });
-  L.text(F.root, xB + 168, panelY + 59, 'IFN-γ', {
-    size: 5.6,
-    anchor: 'middle',
-    color: '#2B6482',
+    color: '#486090',
   });
 
-  // Curved phospholipid bilayer (Target tumor membrane with Perforin pore!)
-  L.bilayer(
+  // Curved phospholipid bilayer (Target tumor membrane with Perforin pore)
+  const bilayerB = L.bilayer(
     F.root,
     [
       [xB + 8, memY + 7],
@@ -356,17 +282,22 @@ export default async function draw(F, L) {
     { half: 5.2, head: '#E3B078', headStroke: '#9A6B3E', tail: '#B88755' }
   );
 
-  // Blocked PD-L1 receptor + Anti-PD-1 Antibody (Fab arms oriented cleanly onto receptor pocket)
-  await A.place(F.root, 'niaid-bioart/molecular/receptor-2', xB + 88, memY - 1, {
-    h: 18,
-    tint: '#D96B6B',
+  // Biologically accurate checkpoint blockade:
+  // PD-L1 transmembrane stalk traverses tumor bilayer with crisp intracellular tail (memPtB.y + 7.5),
+  // PD-1 anchors on CTL membrane (top, separated), and Anti-PD-1 IgG clasps ONLY PD-1!
+  const memPtB = bilayerB.pointAt(0.415);
+  const synB = L.adhesionPair(F.root, [memPtB.x, memPtB.y + 7.5], [xB + 115, panelY + 84], {
+    variant: 'checkpoint',
+    materialA: 'coral',
+    materialB: 'purple',
+    blocked: true,
   });
-  await A.place(F.root, 'niaid-bioart/molecular/antibody-2', xB + 88, memY - 17.5, {
+  await A.place(F.root, 'lancet-core/molecules/antibody-igg', synB.ports.tipB[0] - 11.5, synB.ports.tipB[1] - 1.5, {
     w: 22,
+    rotate: 52,
     palette,
-    rotate: 135,
   });
-  L.badge(F.root, xB + 42, memY - 18, 'Anti-PD-1 mAb', {
+  L.badge(F.root, xB + 46, memY - 21, 'Anti-PD-1 mAb', {
     size: 5.8,
     fill: '#DCF4EB',
     stroke: '#4B9B7B',
@@ -375,52 +306,131 @@ export default async function draw(F, L) {
     py: 2,
   });
 
-  // Perforin pore embedded across bilayer + Granzyme B flux
-  drawPerforinPore(L, F.root, xB + 146, memY);
-  drawGranules(
-    L,
+  // Activated CD8+ CTL placed AFTER synB so PD-1 stalk emerges seamlessly from CTL membrane
+  await A.place(F.root, 'lancet-core/cells/t-cell', xB + 126, panelY + 66, {
+    w: 44,
+    palette,
+    shadow: true,
+  });
+  L.text(F.root, xB + 126, panelY + 37, 'Activated CD8^{+} CTL', {
+    size: 6.4,
+    weight: 'bold',
+    anchor: 'middle',
+    color: '#1D5B4B',
+  });
+
+  // Priming arrow cDC1 -> CTL
+  L.curveArrow(F.root, [[xB + 67, panelY + 64], [xB + 101, panelY + 66]], {
+    color: '#5B76A8',
+    width: 1.0,
+  });
+  L.text(F.root, xB + 84, panelY + 56, 'IL-12', {
+    size: 5.7,
+    anchor: 'middle',
+    color: '#486090',
+  });
+
+  // Synergistic NK cell
+  await A.place(F.root, 'lancet-core/cells/nk-cell', xB + 206, panelY + 67, {
+    w: 39,
+    palette,
+    shadow: true,
+  });
+  L.text(F.root, xB + 206, panelY + 95, 'NK cell', {
+    size: 6.1,
+    weight: 'bold',
+    anchor: 'middle',
+    color: '#235854',
+  });
+  L.peptideStream(
     F.root,
     [
-      [xB + 139, panelY + 95, 2.0],
-      [xB + 145, panelY + 103, 2.2],
-      [xB + 150, panelY + 111, 1.9],
-      [xB + 146, memY + 13, 2.1],
-      [xB + 143, memY + 21, 1.8],
-      [xB + 151, memY + 25, 2.0],
+      [xB + 184, panelY + 67],
+      [xB + 151, panelY + 67],
     ],
-    '#D96B6B'
+    {
+      material: 'teal',
+      species: [{ color: '#4DA69C', stroke: '#235854', shape: 'sphere' }],
+      plume: true,
+      count: 4,
+      r: 1.35,
+      jitter: 1.4,
+      arrowColor: '#3B817C',
+      arrowWidth: 0.95,
+      dash: [2.5, 1.8],
+      head: 4.1,
+      seed: 61,
+    }
   );
-  L.curveArrow(F.root, [[xB + 146, panelY + 93], [xB + 146, memY + 34]], {
-    color: '#B83B3B',
-    width: 1.15,
+  L.text(F.root, xB + 168, panelY + 57, 'IFN-γ', {
+    size: 5.6,
+    anchor: 'middle',
+    color: '#235854',
   });
-  L.text(F.root, xB + 186, memY - 14, 'Perforin / GzmB', {
-    size: 6.0,
+
+  // 3D Transmembrane Perforin pore embedded across bilayer + strictly centered single-species Granzyme B entry
+  const poreX = xB + 142;
+  L.channel(F.root, poreX, memY, {
+    w: 17.6,
+    h: 17.8,
+    lumenWidth: 5.4,
+    fill: '#5299B0',
+    stroke: '#255263',
+    lumen: '#E8F4F8',
+  });
+  L.peptideStream(
+    F.root,
+    [
+      [poreX, panelY + 89],
+      [poreX, memY + 34],
+    ],
+    {
+      material: 'coral',
+      species: [{ color: '#DC5353', stroke: '#8F2420', shape: 'sphere' }],
+      plume: '#DC5353',
+      count: 6,
+      r: 1.42,
+      jitter: 0,
+      range: [0.12, 0.84],
+      arrowColor: '#B83B3B',
+      arrowWidth: 1.0,
+      halo: true,
+      seed: 42,
+    }
+  );
+  L.text(F.root, xB + 195, memY - 19, 'Granzyme B (GzmB)', {
+    size: 5.7,
     weight: 'bold',
     anchor: 'middle',
     color: '#9B2C2C',
   });
+  L.text(F.root, xB + 188, memY + 17, 'Perforin pore', {
+    size: 5.5,
+    weight: 'bold',
+    anchor: 'middle',
+    color: '#255263',
+  });
 
-  // Damaged mitochondria (NIH BioArt PD) + ROS / Caspase cascade
-  await A.place(F.root, 'niaid-bioart/molecular/damaged-mitochondria', xB + 74, panelY + 194, {
-    w: 56,
+  // Damaged mitochondrion
+  await A.place(F.root, 'lancet-core/organelles/mitochondria-damaged', xB + 62, panelY + 195, {
+    w: 54,
     palette,
     rotate: 8,
     shadow: true,
   });
-  L.text(F.root, xB + 74, panelY + 218, 'Mitochondrial damage', {
+  L.text(F.root, xB + 62, panelY + 226, 'Mitochondrial damage', {
     size: 5.9,
     anchor: 'middle',
-    color: '#2B5E7A',
+    color: '#475569',
   });
 
   // Arrow from Granzyme B entry -> Damaged mitochondria & Caspase-3
-  L.curveArrow(F.root, [[xB + 136, memY + 35], [xB + 106, panelY + 184]], {
+  L.curveArrow(F.root, [[poreX - 8, memY + 35], [xB + 95, panelY + 185]], {
     color: '#334155',
     width: 0.95,
   });
 
-  const casp = L.badge(F.root, xB + 146, panelY + 196, 'Cyt c / Caspase-3', {
+  const casp = L.badge(F.root, xB + 144, panelY + 196, 'Cyt c / Caspase-3', {
     size: 6.0,
     fill: '#E0F2F7',
     stroke: '#4A90A4',
@@ -428,35 +438,33 @@ export default async function draw(F, L) {
     px: 5,
     py: 2.5,
   });
-  L.curveArrow(F.root, [[xB + 104, panelY + 196], [casp.ports.left[0] - 2, panelY + 196]], {
+  L.curveArrow(F.root, [[xB + 94, panelY + 196], [casp.ports.left[0] - 2, panelY + 196]], {
     color: '#334155',
     width: 0.95,
   });
 
-  // Fragmented DNA (NIH BioArt PD, crisp amber tint)
-  await A.place(F.root, 'niaid-bioart/molecular/dna', xB + 210, panelY + 196, {
+  // Cleaved DNA double helix
+  await A.place(F.root, 'lancet-core/molecules/dna-double-helix', xB + 212, panelY + 196, {
     h: 46,
-    tint: '#C97B3A',
-    rotate: 14,
+    palette,
   });
-  // Crisp dashed cleavage line across DNA helix
-  L.line(F.root, [xB + 198, panelY + 196], [xB + 222, panelY + 192], {
+  L.line(F.root, [xB + 197, panelY + 198], [xB + 227, panelY + 194], {
     color: '#C53030',
-    width: 1.0,
-    dash: [2.2, 1.8],
+    width: 1.15,
+    dash: [2.4, 1.8],
   });
-  L.curveArrow(F.root, [[casp.ports.right[0] + 2, panelY + 196], [xB + 193, panelY + 196]], {
+  L.curveArrow(F.root, [[casp.ports.right[0] + 2, panelY + 196], [xB + 196, panelY + 196]], {
     color: '#334155',
     width: 0.95,
   });
-  L.text(F.root, xB + 210, panelY + 228, 'DNA cleavage', {
+  L.text(F.root, xB + 212, panelY + 229, 'DNA cleavage', {
     size: 5.8,
     anchor: 'middle',
     color: '#475569',
   });
 
-  L.badge(F.root, xB + 122, panelY + 254, 'Tumor cell apoptosis & TME clearance', {
-    size: 6.1,
+  L.badge(F.root, xB + 122, panelY + 256, 'Tumor cell apoptosis & immune activation', {
+    size: 6.0,
     fill: '#D8EFE7',
     stroke: '#4B9B7B',
     color: '#1D5B4B',

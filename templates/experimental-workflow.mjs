@@ -1,5 +1,6 @@
 // Template 4: Biomedical Experimental Workflow / Grant Technical Roadmap
 // 4-step horizontal BioRender pipeline: In vivo model -> Primary assay -> Confocal imaging -> Multi-omics sequencing.
+// Built 100% with bundled offline `lancet-core/*` pure-vector assets -> 100% pure-vector SVG & PDF.
 
 import * as A from '/bio-kit/assets.js';
 
@@ -11,7 +12,7 @@ export const figure = {
 };
 
 export default async function draw(F, L) {
-  const palette = 'nsfc';
+  const palette = 'biorender';
   const W = F.W;
   const H = F.H;
 
@@ -20,6 +21,7 @@ export default async function draw(F, L) {
     weight: 'bold',
     anchor: 'middle',
     color: '#1E293B',
+    role: 'panel',
   });
 
   const steps = [
@@ -96,22 +98,25 @@ export default async function draw(F, L) {
       L.curveArrow(F.root, [[prevRight + 2, cardY + cardH / 2 - 4], [x - 2, cardY + cardH / 2 - 4]], {
         color: '#475569',
         width: 1.3,
-        head: 5.5,
+        head: 4.4,
       });
     }
   }
 
-  // Step 1 artwork: Lab mouse + syringe
-  await A.place(F.root, 'niaid-bioart/organisms/lab-mouse', cards[0].x + cardW * 0.48, cardY + 88, { w: 78, palette, shadow: true });
-  await A.place(F.root, 'niaid-bioart/labware/syringe', cards[0].x + cardW * 0.68, cardY + 46, { w: 42, palette, rotate: 18 });
+  // Step 1 artwork: Lab mouse + syringe (needle poised closely above dorsal implant site)
+  await A.place(F.root, 'lancet-core/models/lab-mouse', cards[0].x + cardW * 0.46, cardY + 100, { w: 78, palette, shadow: true });
+  await A.place(F.root, 'lancet-core/models/syringe', cards[0].x + cardW * 0.66, cardY + 67, {
+    w: 38,
+    flipX: true,
+    palette,
+  });
 
-  // Step 2 artwork: 96-well plate + pipette
-  await A.place(F.root, 'niaid-bioart/labware/96-well-plate', cards[1].x + cardW * 0.48, cardY + 90, { w: 76, palette, shadow: true });
-  await A.place(F.root, 'niaid-bioart/labware/pipette', cards[1].x + cardW * 0.72, cardY + 50, { h: 42, palette, rotate: -18 });
+  // Step 2 artwork: 96-well microplate
+  await A.place(F.root, 'lancet-core/models/well-plate-96', cards[1].x + cardW * 0.50, cardY + 84, { w: 86, palette, shadow: true });
 
-  // Step 3 artwork: Confocal microscope
-  await A.place(F.root, 'niaid-bioart/labware/confocal-microscope', cards[2].x + cardW * 0.50, cardY + 76, { h: 80, palette, shadow: true });
+  // Step 3 artwork: Fluorescence / Confocal microscope
+  await A.place(F.root, 'lancet-core/models/microscope', cards[2].x + cardW * 0.50, cardY + 82, { h: 82, palette, shadow: true });
 
-  // Step 4 artwork: Next-Gen Sequencer
-  await A.place(F.root, 'niaid-bioart/general/next-gen-sequencer', cards[3].x + cardW * 0.50, cardY + 76, { w: 76, palette, shadow: true });
+  // Step 4 artwork: NGS DNA Sequencer
+  await A.place(F.root, 'lancet-core/models/ngs-sequencer', cards[3].x + cardW * 0.50, cardY + 84, { w: 84, palette, shadow: true });
 }

@@ -11,12 +11,12 @@ import { renderContactSheet } from './contact-sheet.mjs';
 import { renderFigure } from './render-bridge.mjs';
 import { openInIllustrator } from './illustrator-bridge.mjs';
 import { syncAssets } from './sync/index.mjs';
-import { getTemplate, listTemplates } from './templates.mjs';
+import { getTemplate, listTemplates, TEMPLATES } from './templates.mjs';
 import { findChrome, findSchematicFoundation, getAssetsDir, getDataHome } from './paths.mjs';
 
 export const SERVER_INFO = {
   name: 'bio-vector-kit',
-  version: '0.4.0',
+  version: '0.5.0',
 };
 
 const SUPPORTED_PROTOCOL_VERSIONS = [
@@ -40,7 +40,7 @@ function buildTools(remote) {
     {
       name: 'bio_catalog_stats',
       description:
-        'Inspect the open-source biomedical SVG asset library status (counts by source/category, available journal color themes, runtime status).',
+        'Inspect the biomedical SVG asset library status: 300 unified BioRender-style pure-vector flagship assets (lancet-core: 49 bundled offline + 251 auto-cached flagship pack across 13 disciplines), 9,078 external open-source fallback assets, journal color themes, and runtime status.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -50,22 +50,31 @@ function buildTools(remote) {
     {
       name: 'bio_search_assets',
       description:
-        'Search 9,000+ open-access, publication-grade biomedical SVG vector illustrations (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt) using Chinese or English queries.',
+        'Search biomedical pure-vector SVG illustrations using Chinese or English queries. By default, searches ONLY the 300 unified BioRender-style lancet-core pure-vector library (49 bundled offline + 251 flagship pack) for cohesive publication style. For long-tail items not covered by the 300 flagship assets, set includeExternal: true (or specify an external source) to enable the 9,078 external open-source fallback library (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt).',
       inputSchema: {
         type: 'object',
         properties: {
           query: {
             type: 'string',
-            description: 'Search keywords in Chinese or English (e.g., "巨噬细胞", "T cell", "femur bone", "mitochondria", "mouse").',
+            description: 'Search keywords in Chinese or English (e.g., "巨噬细胞", "T cell", "神经元", "CRISPR", "类器官", "移液枪", "铁死亡", "斑马鱼").',
           },
           source: {
             type: 'string',
-            enum: ['bioicons', 'togotv', 'reactome', 'niaid-bioart', 'servier-smart'],
-            description: 'Optional filter by upstream open asset library.',
+            enum: ['lancet-core', 'bioicons', 'togotv', 'reactome', 'niaid-bioart', 'servier-smart'],
+            description: 'Optional filter by asset library ("lancet-core" for the 300 unified BioRender-style pure vectors, or an explicit external fallback library).',
           },
           category: {
             type: 'string',
-            description: 'Optional substring filter on category (e.g., "anatomy", "cells", "immunology", "labware").',
+            description: 'Optional substring filter on category (e.g., "cells", "immunology", "molecules", "organelles", "anatomy", "neuroscience", "clinical", "microbiology", "labware", "models", "plants", "processes", "omics").',
+          },
+          style: {
+            type: 'string',
+            enum: ['all', 'biorender'],
+            description: 'Optional aesthetic ranking bias: "biorender" prefers clean outlined 2.5D vector icons over pseudo-3D/greyscale variants while keeping exact semantic matches first.',
+          },
+          includeExternal: {
+            type: 'boolean',
+            description: 'Default false: lock search strictly to the 300 unified BioRender-style lancet-core pure-vector library. Set true to include 9,078 external open-source SVGs as a long-tail fallback.',
           },
           pureVectorOnly: {
             type: 'boolean',
@@ -129,7 +138,7 @@ function buildTools(remote) {
     {
       name: 'bio_render_figure',
       description:
-        'Render a BioRender-grade true-vector scientific mechanism/schematic figure from an ESM JS script combining real open-source SVG assets (import * as A from "/bio-kit/assets.js"; await A.place(...)) with procedural biological brushes (L.bilayer, L.curveArrow, L.badge, L.text). Keep the rendered figure canvas 100% clean (never place watermarks, software credits, or attribution footers inside the figure artwork). Outputs self-contained editable .svg, print-ready vector .pdf, high-DPI .png, thumbnail, QA, attributions, and a ready-to-paste `citationSuggestion` for the user\'s manuscript Methods/Acknowledgements.',
+        'Render a BioRender-grade true-vector scientific mechanism/schematic figure from an ESM JS script combining real open-source SVG assets (import * as A from "/bio-kit/assets.js"; await A.place(..., { strokeMode: "normalize" })) with 2.5D organic biological components (L.openCanvas, L.tCell, L.cancerCluster, L.boneTrabecula, L.cellLayer, L.pmhcTcr, L.adhesionPair, L.antibody, L.bilayer, L.curveArrow, L.badge, L.text). Keep the rendered figure canvas 100% clean (never place watermarks, software credits, or attribution footers inside the figure artwork). Outputs self-contained editable .svg, print-ready pure-vector .pdf, high-DPI .png, thumbnail, QA (including vectorPassed and textBoxCollisions), attributions, and a ready-to-paste `citationSuggestion` for the user\'s manuscript Methods/Acknowledgements.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -175,7 +184,7 @@ function buildTools(remote) {
     {
       name: 'bio_list_templates',
       description:
-        'List curated, visually verified BioRender-style publication figure templates (two-panel comparison, intracellular signaling cascade, organ-to-microenvironment zoom, 4-step experimental workflow) that AI agents can adapt.',
+        'List curated, visually verified BioRender-style publication figure templates (two-panel comparison, intracellular signaling cascade, organ-to-microenvironment zoom, 4-step experimental workflow, and open-canvas 3-stage mechanism) that AI agents can adapt.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -191,12 +200,7 @@ function buildTools(remote) {
         properties: {
           id: {
             type: 'string',
-            enum: [
-              'two-panel-comparison',
-              'intracellular-signaling',
-              'organ-to-microenvironment',
-              'experimental-workflow',
-            ],
+            enum: TEMPLATES.map((t) => t.id),
             description: 'Template identifier.',
           },
         },
@@ -277,9 +281,18 @@ export async function executeTool(name, args = {}, ctx = {}) {
       const themes = loadThemes();
       let chrome = null;
       try { chrome = findChrome(); } catch {}
+      const lancetCore = cat.stats?.lancetCore || {
+        total: 0,
+        bundledOffline: 0,
+        flagshipPack: 0,
+        categories: {},
+      };
+      const externalFallback = cat.stats?.externalFallback ?? 0;
       return {
         ...(remote ? {} : { dataHome: getDataHome(), assetsDir: getAssetsDir() }),
         updatedAt: cat.updatedAt,
+        lancetCore,
+        externalFallback,
         stats: cat.stats,
         themes: Object.entries(themes).map(([k, v]) => ({ id: k, name: v.name, description: v.description })),
         companionFoundation: findSchematicFoundation()
@@ -296,6 +309,8 @@ export async function executeTool(name, args = {}, ctx = {}) {
       return searchCatalog(args.query, {
         source: args.source,
         category: args.category,
+        style: args.style || 'all',
+        includeExternal: Boolean(args.includeExternal),
         pureVectorOnly: args.pureVectorOnly ?? true,
         includeShareAlike: Boolean(args.includeShareAlike),
         limit: Math.min(60, Math.max(1, Number(args.limit ?? 20))),

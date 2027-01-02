@@ -17,15 +17,16 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-brightgreen)](#quick-install)
-[![Open Vectors](https://img.shields.io/badge/Open_Biomedical_SVGs-9%2C078-4A90A4)](#open-access-asset-sources)
+[![Flagship Core SVGs](https://img.shields.io/badge/BioRender--Style_Core_SVGs-300-2D8F7B)](#open-access-asset-sources)
+[![Fallback Open SVGs](https://img.shields.io/badge/Fallback_Open_SVGs-9%2C078-4A90A4)](#open-access-asset-sources)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-SKILL.md-0EA5E9)](#quick-install)
 
 </div>
 
 <p align="center">
-  <img src="./docs/assets/tme-immunotherapy-demo.png" alt="BioRender-grade true-vector mechanism figure rendered by bio-vector-kit" width="100%" />
+  <img src="./docs/assets/templates/open-canvas-mechanism.png" alt="Three-column BioRender-style open-canvas mechanism figure rendered by bio-vector-kit" width="100%" />
   <br />
-  <em>Rendered 100% from code + open-source medical SVGs (<a href="./examples/tme-immunotherapy-demo.mjs">reproduce in 1 command</a>) — native editable SVG, print PDF &amp; 600 DPI PNG, zero AI bitmap artifacts.</em>
+  <em><b>New in v0.5.0:</b> Three-column open-canvas mechanism template (<a href="./templates/open-canvas-mechanism.mjs">reproduce in 1 command</a>) — composed from our <b>300 unified matte-pastel BioRender-style pure-vector SVGs</b> (<code>lancet-core</code>, Apache-2.0) + 2.5D procedural connectors. 100% native editable SVG, <b>0-bitmap print PDF</b> &amp; 600 DPI PNG.</em>
 </p>
 
 ---
@@ -34,8 +35,8 @@
 
 ## English
 
-> **Stop letting AI generate blurry raster diagrams with garbled labels or mangled Bezier organs.**  
-> `bio-vector-kit` equips **Claude Code, OpenAI Codex, Cursor, Claude Desktop, VS Code, and T3 Code** with **9,078 open-access medical-illustrator SVGs** (fetched lazily on demand — **0 MB upfront download**), **procedural biological brushes** (curved phospholipid bilayers, perforin pores, arrows, callouts), **one-click journal palette harmonization**, and **automated typography overlap QA**.  
+> **Stop letting AI generate blurry raster diagrams with garbled labels or mismatched third-party clip art.**  
+> `bio-vector-kit` equips **Claude Code, OpenAI Codex, Cursor, Claude Desktop, VS Code, and T3 Code** with **300 unified matte-pastel BioRender-style pure-vector flagship SVGs** (`lancet-core`, 49 bundled offline + 251 auto-cached from free GitHub Releases, locked as the default search scope for consistent publication style), **9,078 external open-access medical-illustrator fallback SVGs** (opt-in via `includeExternal: true`), **2.5D procedural bio-layout brushes** (phospholipid bilayers, transmembrane channels, swallowtail arrows, particle streams, magnifier cones, callouts), **one-click journal palette harmonization**, and **automated typography & 0-bitmap PDF QA**.  
 > <sub>[切换到简体中文 ↓](#chinese)</sub>
 
 ### Why `bio-vector-kit`?
@@ -43,22 +44,26 @@
 | Dimension | BioRender (Paid SaaS) | AI Image Generators | Raw LLM Hand-Coded SVG | **`bio-vector-kit`** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Cost & Watermarks** | Paid subscription for publication license | API credits; watermark/quality drift | Free | **100% Free & Open Source (Apache-2.0)** |
-| **Visual Fidelity** | High (curated medical art) | High painterly look, **garbled text & artifacts** | Poor on complex organs/mice/cells | **Medical-artist SVGs + unified journal shading** |
-| **Editability** | Locked in web canvas | Flat uneditable PNG pixels | Editable XML | **Native SVG, Vector PDF, 600 DPI PNG & Adobe Illustrator `.ai`** |
-| **Upfront Download** | Cloud | Cloud | None | **0 MB upfront** (427 KB index → lazy-caches only used SVGs) |
-| **Publication Compliance** | Requires active paid license ID | Unclear training provenance | Safe | **100% Open Licenses** (PD / CC0 / MIT / CC BY) + **auto attribution** |
+| **Visual Fidelity** | High (curated medical art) | High painterly look, **garbled text & artifacts** | Poor on complex organs/mice/cells | **300 unified BioRender-style pure-vector SVGs + 2.5D connectors** |
+| **Editability** | Locked in web canvas | Flat uneditable PNG pixels | Editable XML | **Native SVG, 0-Bitmap Vector PDF, 600 DPI PNG & Illustrator `.ai`** |
+| **Offline & Footprint** | Cloud | Cloud | None | **49 core SVGs bundled offline** + **4 MB** auto-cached 300-icon flagship pack |
+| **Publication Compliance** | Requires active paid license ID | Unclear training provenance | Safe | **100% Apache-2.0 Core + Open Fallback Licenses** + **auto attribution** |
 
 ### Built-In BioRender-Style Templates (`bio_list_templates` / `biofig templates`)
 
-Just like BioRender's template library, `bio-vector-kit` ships **4 visually verified, 100% standalone true-vector templates** that AI agents can inspect (`bio_get_template`) and customize in seconds:
+Just like BioRender's template library, `bio-vector-kit` ships **5 visually verified, 100% offline standalone true-vector templates** that AI agents can inspect (`bio_get_template`) and customize in seconds:
 
 | Template ID | Best For | Built-In Showcase |
 | :--- | :--- | :--- |
-| `two-panel-comparison` | Untreated vs. intervention mechanisms (`a \| b`) | Shown in hero banner above ([source](./examples/tme-immunotherapy-demo.mjs)) |
+| `open-canvas-mechanism` | Multi-stage 3-column open-canvas mechanism & combination therapy | Shown in hero banner above ([source](./templates/open-canvas-mechanism.mjs)) |
+| `two-panel-comparison` | Untreated vs. intervention mechanisms (`a \| b`) | [source](./examples/tme-immunotherapy-demo.mjs) |
 | `intracellular-signaling` | GPCR/RTK, phosphorylation P-tags, gene promoter, mRNA & translation | [source](./templates/intracellular-signaling.mjs) |
 | `organ-to-microenvironment` | Macro organ / animal model → circular magnifier zoom → cellular niche | [source](./templates/organ-to-microenvironment.mjs) |
 | `experimental-workflow` | 4-step preclinical / multi-omics grant & Methods roadmap | [source](./templates/experimental-workflow.mjs) |
 
+<p align="center">
+  <img src="./docs/assets/tme-immunotherapy-demo.png" alt="Two-Panel TME Immunotherapy Comparison Template" width="98%" />
+</p>
 <p align="center">
   <img src="./docs/assets/templates/intracellular-signaling.png" alt="Intracellular Signaling Template" width="49%" />
   <img src="./docs/assets/templates/organ-to-microenvironment.png" alt="Organ to Microenvironment Zoom Template" width="49%" />
@@ -69,7 +74,7 @@ Just like BioRender's template library, `bio-vector-kit` ships **4 visually veri
 
 ### Visual Asset Picking (Zero Blind Guessing)
 
-Before composing a figure, your AI agent searches **9,078 icons in English or Chinese** and renders a numbered **Visual Contact Sheet** harmonized to your target journal palette (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, or *Grayscale*):
+Before composing a figure, your AI agent searches **300 unified BioRender-style `lancet-core` SVGs by default** in English or Chinese (plus **9,078 external open-source fallback SVGs** via `includeExternal: true`) and renders a numbered **Visual Contact Sheet** harmonized to your target journal palette (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, or *Grayscale*):
 
 <p align="center">
   <img src="./docs/assets/preview-contact-sheet.png" alt="Visual contact sheet with BioRender palette harmonization" width="92%" />
@@ -215,9 +220,9 @@ Endpoints exposed:
 | MCP Tool | CLI Equivalent | Availability | What It Does |
 | :--- | :--- | :--- | :--- |
 | `bio_catalog_stats` | `biofig stats` | Local + Remote | Inspect indexed vector counts, themes, and runtime status |
-| `bio_search_assets` | `biofig search "<query>"` | Local + Remote | Bilingual (EN/ZH) search across 9,078 open biomedical SVGs |
+| `bio_search_assets` | `biofig search "<query>" [--include-external]` | Local + Remote | Bilingual (EN/ZH) search across 300 unified `lancet-core` SVGs by default (+ 9,078 external fallback) |
 | `bio_preview_assets` | `biofig preview <id1> <id2>` | Local + Remote | Generate a numbered contact-sheet PNG with live palette harmonization |
-| `bio_list_templates` | `biofig templates` | Local + Remote | List the 4 visually verified BioRender-style starter templates |
+| `bio_list_templates` | `biofig templates` | Local + Remote | List the 5 visually verified BioRender-style starter templates |
 | `bio_get_template` | `biofig template <id>` | Local + Remote | Fetch full starter script source for any built-in template |
 | `bio_render_figure` | `biofig render <fig.mjs>` | Local + Remote | Render true-vector `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, QA & attributions |
 | `bio_sync_assets` | `biofig sync [--download-all]` | Local *(opt-in Remote)* | Refresh upstream URL index (~10 s) or pre-download all SVGs for offline work |
@@ -228,14 +233,15 @@ Endpoints exposed:
 
 ### Open-Access Asset Sources
 
-Zero third-party SVG binaries are committed to Git. `bio-vector-kit` ships a **427 KB** compressed URL metadata index and fetches individual SVGs directly from their official open hosts on demand (caching normalized copies in `~/.bio-vector-kit/assets/`):
+Zero third-party SVG binaries are committed to Git. `bio-vector-kit` ships **49 bundled offline original Lancet Studio `lancet-core` pure-vector SVGs** (`core-assets/`, Apache-2.0, powering all 5 built-in templates with zero network) plus **251 additional flagship `lancet-core` SVGs** auto-cached from the free `4.0 MB` GitHub Release pack (`lancet-core-300.tar.gz`) via a zero-dependency pure-Node safe tar.gz extractor. Default search locks strictly to these **300 unified BioRender-style SVGs**; for niche long-tail items, pass `includeExternal: true` (`--include-external`) to access **9,078 lazily indexed external open-access SVGs**:
 
 | Source | Indexed SVGs | License |
 | :--- | ---: | :--- |
-| **[Bioicons](https://github.com/duerrsimon/bioicons)** (incl. Servier conversions) | 2,830 | CC0 / MIT / CC BY |
-| **[Reactome Icon Library](https://reactome.org/icon-lib)** (live CDN release) | 2,571 | CC BY 4.0 |
-| **[DBCLS TogoTV](https://togotv.dbcls.jp/en/pics.html)** (NBDC LSDB Archive) | 2,105 | CC BY 4.0 |
-| **[NIH / NIAID BioArt Source](https://bioart.niaid.nih.gov)** (via Public Domain SVG archive) | 1,572 | Public Domain |
+| **[Lancet Core (`lancet-core`)](./ASSETS_COMPLIANCE.md)** *(default search; 49 offline + 251 auto-cached)* | **300** | **Apache-2.0** |
+| **[Bioicons](https://github.com/duerrsimon/bioicons)** *(opt-in external fallback)* | 2,830 | CC0 / MIT / CC BY |
+| **[Reactome Icon Library](https://reactome.org/icon-lib)** *(opt-in external fallback)* | 2,571 | CC BY 4.0 |
+| **[DBCLS TogoTV](https://togotv.dbcls.jp/en/pics.html)** *(opt-in external fallback)* | 2,105 | CC BY 4.0 |
+| **[NIH / NIAID BioArt Source](https://bioart.niaid.nih.gov)** *(opt-in external fallback)* | 1,572 | Public Domain |
 | **[Servier Medical Art](https://smart.servier.com)** *(optional local PPTX→SVG adapter)* | On-demand | CC BY 4.0 |
 
 Every render automatically outputs exact required attributions in `manifest.json`. See [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md) for publication guidelines and private Cloudflare R2 / S3 mirror instructions.
@@ -281,8 +287,8 @@ In accordance with **Apache License 2.0 Section 6**, this license covers **sourc
 
 ## 简体中文
 
-> **告别 AI 生图文字乱码、不能改字、放大发糊，也告别 BioRender 高额订阅与版权担忧。**  
-> `bio-vector-kit` 让 **Claude Code、OpenAI Codex、Cursor、Claude Desktop、VS Code、T3 Code** 直接调用 **9,078 个开源医学插画师真矢量 SVG**（**零提前下载**，用到哪个自动秒拉并本地缓存）＋ **程序化生物刷子**（平滑磷脂双分子层曲线、穿孔素孔道、激活/抑制箭头、药丸标签）＋ **一键期刊色板统一** ＋ **自动文字防重叠质检**。  
+> **告别 AI 生图文字乱码、不能改字、放大发糊，也告别不同开源素材画风杂乱与 BioRender 高额订阅。**  
+> `bio-vector-kit` 为 **Claude Code、OpenAI Codex、Cursor、Claude Desktop、VS Code、T3 Code** 内置了 **300 个统一哑光柔彩 BioRender 风格的原创纯矢量旗舰素材**（`lancet-core`，49 件随包离线秒用 + 251 件从免费 GitHub Release 自动按需缓存，默认锁定搜索保证全图画风统一）＋ **9,078 个开源长尾医学矢量库**（`includeExternal: true` 按需兜底）＋ **2.5D 程序化生物连接与排版引擎**（磷脂双分子层、穿孔素孔道、燕尾曲线箭头、细胞因子微球流、放大镜光锥、标引线）＋ **自动防重叠与 0 位图 PDF 质检**。  
 > <sub>[↑ Switch to English](#english)</sub>
 
 ### 为什么选择 `bio-vector-kit`？
@@ -290,18 +296,19 @@ In accordance with **Apache License 2.0 Section 6**, this license covers **sourc
 | 维度 | BioRender（付费订阅） | AI 绘图大模型 | 纯让 AI 手写 SVG 路径 | **`bio-vector-kit`** |
 | :--- | :--- | :--- | :--- | :--- |
 | **费用与水印** | 投稿须持续付费买许可 | 按次收费，偶发幻觉 | 免费 | **100% 免费开源（Apache-2.0）** |
-| **视觉质感** | 专业医学插画 | 质感好，但**文字乱码、结构失真** | 复杂器官/小鼠/细胞易画崩 | **真实插画师 SVG + 统一柔和期刊配色** |
-| **二次编辑** | 锁死在网页端 | 死位图，改一个字都难 | 可编辑 XML | **真矢量 SVG、矢量 PDF、600 DPI PNG、一键进 Illustrator `.ai`** |
-| **硬盘占用** | 云端 | 云端 | 无 | **0 MB 预下载**（内置 427 KB 索引，按需拉取并缓存） |
-| **发论文合规** | 需附付费 License 编号 | 版权与审稿风险 | 安全 | **100% 合法开源协议**（公版/CC0/MIT/CC BY）+ **自动生成致谢清单** |
+| **视觉质感** | 专业医学插画 | 质感好，但**文字乱码、结构失真** | 复杂器官/小鼠/细胞易画崩 | **300 件统一哑光柔彩纯矢量素材 + 2.5D 连接件** |
+| **二次编辑** | 锁死在网页端 | 死位图，改一个字都难 | 可编辑 XML | **真矢量 SVG、0 位图矢量 PDF、600 DPI PNG、一键进 Illustrator `.ai`** |
+| **离线与体积** | 云端 | 云端 | 无 | **49 件核心随包离线** + **4.0 MB** 免费旗舰包按需自动缓存 |
+| **发论文合规** | 需附付费 License 编号 | 版权与审稿风险 | 安全 | **核心库 100% Apache-2.0 + 开源兜底协议** + **自动生成致谢清单** |
 
-### 内置 4 套 BioRender 级模板库（`bio_list_templates` / `biofig templates`）
+### 内置 5 套 BioRender 级模板库（`bio_list_templates` / `biofig templates`）
 
-和 BioRender 一样，工具包内置了 **4 套经视觉验收、零外部依赖的真矢量经典骨架模板**，AI 可直接调用 `bio_get_template` 拿来改字换图，大幅提升一次成图成功率：
+和 BioRender 一样，工具包内置了 **5 套经视觉验收、100% 离线零网络依赖的真矢量经典骨架模板**，AI 可直接调用 `bio_get_template` 拿来改字换图，大幅提升一次成图成功率：
 
 | 模板 ID | 适用科研场景 | 源码 |
 | :--- | :--- | :--- |
-| `two-panel-comparison` | 左右对照机制图（`a \| b` 对照 vs 干预） | 见顶部主图（[源码](./examples/tme-immunotherapy-demo.mjs)） |
+| `open-canvas-mechanism` | 三栏开放画布机制与联合干预全景图（v0.5.0 新增） | 见顶部主图（[源码](./templates/open-canvas-mechanism.mjs)） |
+| `two-panel-comparison` | 左右对照机制图（`a \| b` 对照 vs 干预） | [源码](./examples/tme-immunotherapy-demo.mjs) |
 | `intracellular-signaling` | 胞内信号通路（7-TM 受体、磷酸化 P 标签、基因启动子、mRNA 与核糖体翻译） | [源码](./templates/intracellular-signaling.mjs) |
 | `organ-to-microenvironment` | 跨尺度宏观器官/实验鼠 → 放大镜微环境剖面 → 细胞互作 | [源码](./templates/organ-to-microenvironment.mjs) |
 | `experimental-workflow` | 4 步实验技术路线 / 基金标书与 Methods 流程图 | [源码](./templates/experimental-workflow.mjs) |
@@ -343,9 +350,9 @@ In accordance with **Apache License 2.0 Section 6**, this license covers **sourc
 | MCP 工具名 | CLI 命令 | 适用模式 | 功能说明 |
 | :--- | :--- | :--- | :--- |
 | `bio_catalog_stats` | `biofig stats` | 本地 + 远程 | 查看索引素材数量、配色主题及运行环境状态 |
-| `bio_search_assets` | `biofig search "巨噬细胞"` | 本地 + 远程 | 中英文语义检索 9,078 个开源生物医学 SVG |
+| `bio_search_assets` | `biofig search "巨噬细胞" [--include-external]` | 本地 + 远程 | 中英文检索 300 件统一 BioRender 旗舰库（默认锁定）＋ 9,078 外部开源兜底 |
 | `bio_preview_assets` | `biofig preview <id1> <id2>` | 本地 + 远程 | 生成带编号与配色预览的联系表 PNG，辅助 AI 挑图 |
-| `bio_list_templates` | `biofig templates` | 本地 + 远程 | 列出 4 套内置 BioRender 级真矢量模板 |
+| `bio_list_templates` | `biofig templates` | 本地 + 远程 | 列出 5 套内置 BioRender 级真矢量模板 |
 | `bio_get_template` | `biofig template <id>` | 本地 + 远程 | 获取指定模板的完整可定制源码 |
 | `bio_render_figure` | `biofig render <fig.mjs>` | 本地 + 远程 | 渲染真矢量 `.svg`、`.pdf`、600 DPI `.png`、缩略图、防重叠质检与版权致谢清单 |
 | `bio_sync_assets` | `biofig sync [--download-all]` | 本地 *（远程按需开启）* | 刷新 9,000+ 官方直链索引（~10 秒）或全量预下载供完全离线使用 |
@@ -354,7 +361,7 @@ In accordance with **Apache License 2.0 Section 6**, this license covers **sourc
 
 ### 开源合法素材库与常见问题
 
-- **素材合规**：本仓库**不包含任何第三方图片文件**，仅内置 427 KB 官方直链索引（Bioicons 2,830 / Reactome 2,571 / DBCLS TogoTV 2,105 / NIH BioArt 1,572 + 可选本地 Servier 适配器），每次出图自动生成 `manifest.json` 致谢清单，详见 [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md)。
+- **素材合规**：本仓库仅含自研代码与 **49 件随包离线原创 `lancet-core` 纯矢量核心素材**（Apache-2.0），其余 **251 件旗舰素材**通过免费 GitHub Release（`lancet-core-300.tar.gz`，`4.0 MB`）自动按需安全解压缓存，覆盖 13 大学科且默认锁定搜索；另内置 427 KB 外部开源直链索引（Bioicons 2,830 / Reactome 2,571 / DBCLS TogoTV 2,105 / NIH BioArt 1,572），可通过 `includeExternal: true` 按需兜底，每次出图自动生成 `manifest.json` 致谢清单，详见 [ASSETS_COMPLIANCE.md](./ASSETS_COMPLIANCE.md)。
 - **国内网络/代理**：只要设置了 `HTTPS_PROXY` / `HTTP_PROXY`，`biofig` 会自动启用 Node 24 `--use-env-proxy`；Bioicons 默认走 jsDelivr CDN。
 - **完全离线与多机同步**：跑一次 `biofig sync --download-all`，可用 `biofig pack-mirror` 打包上传私有 Cloudflare R2 / S3 桶，新设备设 `BIO_VECTOR_MIRROR_URL` 一行秒恢复。
 - **SVG 混拼防串色**：内置清洗器自动剥离 NIH BioArt 的 `ns0:` 前缀，并对每个图标的 `id`、`url(#...)` 及 `.cls-1` / `.st0` CSS 类名做独立命名空间隔离。

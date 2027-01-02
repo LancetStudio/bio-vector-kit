@@ -45,6 +45,16 @@ export const TEMPLATES = [
     recommendedPalette: 'nsfc',
     file: 'templates/experimental-workflow.mjs',
   },
+  {
+    id: 'open-canvas-mechanism',
+    title: 'Open-Canvas 3-Stage Tumor–Bone Mechanism & Therapy',
+    category: 'oncology / immunology / bone',
+    description:
+      'BioRender-style pure-white open-canvas 3-column mechanism schematic built with 2.5D organic cells, curved bone trabecula, flush cuboidal osteoblast lining, tumor cell cluster, gap junctions, pMHC-I/TCR & PD-1/PD-L1 immune synapse, magnifier inset, horizontal bone shaft, and IgG combination therapy.',
+    defaultSizeMM: [224, 126],
+    recommendedPalette: 'biorender',
+    file: 'templates/open-canvas-mechanism.mjs',
+  },
 ];
 
 export function listTemplates() {

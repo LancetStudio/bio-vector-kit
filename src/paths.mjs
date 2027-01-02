@@ -40,6 +40,10 @@ export function getThemesPath() {
   return join(PKG_ROOT, 'palettes', 'themes.json');
 }
 
+export function getCoreAssetsDir() {
+  return join(PKG_ROOT, 'core-assets');
+}
+
 /**
  * Auto-detect companion schematic-figure foundation (optional, enhances bio.js primitives & check.mjs).
  */

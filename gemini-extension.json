@@ -1,7 +1,7 @@
 {
   "name": "bio-vector-kit",
-  "version": "0.4.0",
-  "description": "BioRender-grade true-vector scientific illustration extension & MCP server powered by 9,078 open biomedical SVGs.",
+  "version": "0.5.0",
+  "description": "BioRender-grade true-vector scientific illustration extension & MCP server powered by 300 unified BioRender-style flagship SVGs + 9,078 open biomedical fallbacks.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "bio-vector-kit": {

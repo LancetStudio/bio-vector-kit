@@ -1,5 +1,6 @@
 // Template 3: Multi-Scale Organ-to-Microenvironment Zoom Schematic
 // Classic Nature / Cell macro-to-micro figure: Whole organism / organ -> Zoom magnifier inset -> Cellular niche.
+// Built 100% with bundled offline `lancet-core/*` pure-vector assets -> 100% pure-vector SVG & PDF.
 
 import * as A from '/bio-kit/assets.js';
 
@@ -11,7 +12,7 @@ export const figure = {
 };
 
 export default async function draw(F, L) {
-  const palette = 'nature';
+  const palette = 'biorender';
   const W = F.W;
   const H = F.H;
 
@@ -20,6 +21,7 @@ export default async function draw(F, L) {
     weight: 'bold',
     anchor: 'middle',
     color: '#1E293B',
+    role: 'panel',
   });
 
   // Left card: Macroscopic Organ & Model Level
@@ -30,13 +32,13 @@ export default async function draw(F, L) {
     titleColor: '#1E3A5F',
   });
 
-  // Lab mouse (top) + Liver (bottom)
-  await A.place(F.root, 'niaid-bioart/organisms/lab-mouse', 84, 72, { w: 84, palette, shadow: true });
-  L.text(F.root, 84, 110, 'Syngeneic tumor model', { size: 5.9, anchor: 'middle', color: '#475569' });
+  // Lab mouse (top) + Human Liver (bottom) with pure-vector grounding shadows
+  await A.place(F.root, 'lancet-core/models/lab-mouse', 84, 74, { w: 88, palette, shadow: true });
+  L.text(F.root, 84, 111, 'Syngeneic tumor model', { size: 5.9, anchor: 'middle', color: '#475569' });
 
-  L.curveArrow(F.root, [[84, 116], [84, 136]], { color: '#475569', width: 1.0 });
+  L.curveArrow(F.root, [[84, 117], [84, 138]], { color: '#475569', width: 1.0 });
 
-  await A.place(F.root, 'niaid-bioart/anatomy/human-liver', 82, 184, { w: 104, palette, shadow: true });
+  await A.place(F.root, 'lancet-core/tissue/liver-organ', 82, 184, { w: 98, palette, shadow: true });
   L.text(F.root, 82, 232, 'Hepatic metastatic lesion', { size: 6.1, weight: 'bold', anchor: 'middle', color: '#7C2D2D' });
 
   // Right card: Cellular Microenvironment Zoom Inset
@@ -48,38 +50,56 @@ export default async function draw(F, L) {
   });
 
   // Magnifier zoom callout from lesion on liver -> circular cellular niche inside panel b
-  const zoom = L.zoomCircle(F.root, [104, 178, 12], [298, 158], 84, {
+  const zoom = L.zoomCircle(F.root, [104, 176, 11], [296, 158], 82, {
     fill: '#FFFFFF',
     stroke: '#3B7EA1',
     dash: '3 2',
   });
 
-  // Populate clipped cellular niche inside zoom circle (aligned cleanly to right-side leader lines!)
-  await A.place(zoom.inner, 'niaid-bioart/anatomy/blood-vessel', 298, 104, { w: 112, palette, rotate: -4 });
-  await A.place(zoom.inner, 'niaid-bioart/immunology/macrophage-2', 336, 144, { w: 46, palette, shadow: true });
-  await A.place(zoom.inner, 'niaid-bioart/immunology/t-cell-2', 346, 186, { w: 28, palette, shadow: true });
-  await A.place(zoom.inner, 'bioicons/oncology/cancerous-cell-1', 260, 168, { w: 44, palette, shadow: true });
-  await A.place(zoom.inner, 'bioicons/oncology/cancerous-cell-3', 300, 206, { w: 42, palette, shadow: true });
+  // Clipped cellular niche inside zoom circle (aligned to right-side leader lines, zero arrow-cell crossings)
+  await A.place(zoom.inner, 'lancet-core/tissue/blood-vessel', 296, 106, { w: 110, palette, rotate: -4 });
+  await A.place(zoom.inner, 'lancet-core/cells/macrophage', 340, 144, { w: 39, palette, shadow: true });
+  await A.place(zoom.inner, 'lancet-core/cells/t-cell', 334, 189, { w: 32, palette, shadow: true });
+  await A.place(zoom.inner, 'lancet-core/cells/cancer-cluster', 268, 184, { w: 72, palette, shadow: true });
 
-  // Extravasation & cytokine cues inside niche
-  L.curveArrow(zoom.inner, [[320, 118], [336, 168]], { color: '#3B7EA1', width: 1.05 });
-  L.cytokines(zoom.inner, 314, 148, 165, 34, { n: 10, spread: 45, color: '#9580C4', stroke: '#5B4E7A', r: 1.6, seed: 11 });
+  // Decreasing-density chemokine gradient radiating from tumor cluster toward the sinusoidal vessel
+  L.cytokines(zoom.inner, 281, 158, -48, 42, {
+    n: 12,
+    spread: 44,
+    densityBias: 1.65,
+    minDist: 3.6,
+    species: [
+      { color: '#9D88CC', stroke: '#584486', shape: 'sphere' },
+      { color: '#B7A4DF', stroke: '#665294', shape: 'capsule', scale: 0.85 },
+    ],
+    plume: true,
+    r: 1.6,
+    seed: 19,
+  });
+  // Clean immune extravasation path closely tracking the chemokine gradient from vessel -> CD8+ T cell
+  L.curveArrow(zoom.inner, [[306, 123], [301, 154], [318, 180]], { color: '#3B7EA1', width: 1.15, halo: true });
 
-  // Crisp callout annotations outside the zoom rim pointing directly to each cell type
+  // Crisp callout annotations outside the zoom rim with white-haloed leader lines & ringed anchor dots
+  const drawLeader = (from, to, dotColor) => {
+    L.line(F.root, from, to, { color: '#FFFFFF', width: 2.4, opacity: 0.85 });
+    L.line(F.root, from, to, { color: '#8395A7', width: 0.78, dash: '2.2 1.6' });
+    L.circle(F.root, from[0], from[1], 2.5, { fill: '#FFFFFF', opacity: 0.96 });
+    L.circle(F.root, from[0], from[1], 1.45, { fill: dotColor });
+  };
   const colX = 444;
-  const b1 = L.badge(F.root, colX, 92, 'Sinusoidal vessel', { size: 6.0, fill: '#F9E6EA', stroke: '#C8646E', color: '#7C2D2D' });
-  L.line(F.root, [354, 102], [b1.ports.left[0] - 3, 92], { color: '#94A3B8', width: 0.75, dash: '2 1.5' });
+  const b1 = L.badge(F.root, colX, 94, 'Sinusoidal vessel', { size: 6.0, fill: '#F9E6EA', stroke: '#C8646E', color: '#7C2D2D' });
+  drawLeader([352, 104], [b1.ports.left[0] - 3, 94], '#C8646E');
 
-  const b2 = L.badge(F.root, colX, 138, 'Kupffer / TAM', { size: 6.0, fill: '#ECE8F7', stroke: '#7C6FA6', color: '#473673' });
-  L.line(F.root, [362, 144], [b2.ports.left[0] - 3, 138], { color: '#94A3B8', width: 0.75, dash: '2 1.5' });
+  const b2 = L.badge(F.root, colX, 140, 'Kupffer / TAM', { size: 6.0, fill: '#FCEEE2', stroke: '#D89660', color: '#7E4D1F' });
+  drawLeader([360, 144], [b2.ports.left[0] - 3, 140], '#D89660');
 
-  const b3 = L.badge(F.root, colX, 184, 'Infiltrating CD8^{+} T', { size: 6.0, fill: '#E0F2EC', stroke: '#5A9B85', color: '#1B5242' });
-  L.line(F.root, [362, 186], [b3.ports.left[0] - 3, 184], { color: '#94A3B8', width: 0.75, dash: '2 1.5' });
+  const b3 = L.badge(F.root, colX, 185, 'Infiltrating CD8^{+} T', { size: 6.0, fill: '#E0F2EC', stroke: '#5A9B85', color: '#1B5242' });
+  drawLeader([352, 189], [b3.ports.left[0] - 3, 185], '#5A9B85');
 
-  const b4 = L.badge(F.root, colX, 224, 'Tumor cluster', { size: 6.0, fill: '#F7E7DA', stroke: '#C86D51', color: '#7A3B1E' });
-  L.line(F.root, [324, 210], [b4.ports.left[0] - 3, 224], { color: '#94A3B8', width: 0.75, dash: '2 1.5' });
+  const b4 = L.badge(F.root, colX, 224, 'Tumor cluster', { size: 6.0, fill: '#FBEAEF', stroke: '#D67B9D', color: '#843046' });
+  drawLeader([297, 200], [b4.ports.left[0] - 3, 224], '#D67B9D');
 
-  // Legend strip at bottom of Panel b
+  // Legend strip at bottom of Panel b (Metastatic niche uses distinct multi-cell cluster icon, never confused with anchor dot)
   L.legend(
     F.root,
     194,
@@ -87,7 +107,7 @@ export default async function draw(F, L) {
     [
       { color: '#3B7EA1', label: 'Immune infiltration', kind: 'line' },
       { color: '#9580C4', label: 'Chemokine gradient' },
-      { color: '#C86D51', label: 'Metastatic niche' },
+      { color: '#D67B9D', label: 'Metastatic niche', kind: 'cluster' },
     ],
     { gap: 100, size: 5.7 }
   );

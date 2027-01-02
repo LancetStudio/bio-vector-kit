@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { executeTool, handleJsonRpcMessage, SERVER_INFO } from './mcp-core.mjs';
 import { isWithinDir } from './render-bridge.mjs';
+import { TEMPLATES } from './templates.mjs';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
 const JOBS_ROOT_MARKER = '.bvk-jobs-root';
@@ -85,7 +86,7 @@ function buildOpenApiSpec(serverUrl) {
       title: 'bio-vector-kit API',
       version: SERVER_INFO.version,
       description:
-        'BioRender-grade true-vector scientific illustration API powered by 9,000+ open-source biomedical SVGs (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt). Compatible with ChatGPT Actions, Dify, Coze, and n8n.',
+        'BioRender-grade true-vector scientific illustration API powered by 300 unified BioRender-style pure-vector flagship SVGs (lancet-core, searched by default) with 9,078 external open-source biomedical SVGs (Bioicons, DBCLS TogoTV, Reactome, NIH/NIAID BioArt) available as opt-in fallback. Compatible with ChatGPT Actions, Dify, Coze, and n8n.',
     },
     servers: [{ url: serverUrl || 'http://127.0.0.1:3845' }],
     components: {
@@ -114,7 +115,7 @@ function buildOpenApiSpec(serverUrl) {
               required: true,
               schema: {
                 type: 'string',
-                enum: ['two-panel-comparison', 'intracellular-signaling', 'organ-to-microenvironment', 'experimental-workflow'],
+                enum: TEMPLATES.map((t) => t.id),
               },
             },
           ],
@@ -131,11 +132,13 @@ function buildOpenApiSpec(serverUrl) {
       '/api/search': {
         get: {
           operationId: 'searchBioAssets',
-          summary: 'Search 9,000+ open-access biomedical vector SVGs (English or Chinese)',
+          summary: 'Search 300 unified BioRender-style lancet-core pure-vector SVGs by default (set includeExternal=true for 9,078 external open-source fallback SVGs)',
           parameters: [
-            { name: 'query', in: 'query', required: true, schema: { type: 'string' }, description: 'Search terms (e.g. "T cell", "巨噬细胞", "mitochondria")' },
-            { name: 'source', in: 'query', required: false, schema: { type: 'string', enum: ['bioicons', 'togotv', 'reactome', 'niaid-bioart', 'servier-smart'] } },
+            { name: 'query', in: 'query', required: true, schema: { type: 'string' }, description: 'Search terms in English or Chinese (e.g. "T cell", "巨噬细胞", "神经元", "CRISPR")' },
+            { name: 'source', in: 'query', required: false, schema: { type: 'string', enum: ['lancet-core', 'bioicons', 'togotv', 'reactome', 'niaid-bioart', 'servier-smart'] } },
             { name: 'category', in: 'query', required: false, schema: { type: 'string' } },
+            { name: 'style', in: 'query', required: false, schema: { type: 'string', enum: ['all', 'biorender'], default: 'all' } },
+            { name: 'includeExternal', in: 'query', required: false, schema: { type: 'boolean', default: false }, description: 'Default false (only search 300 unified BioRender-style lancet-core SVGs). Set true to enable 9,078 external open-source fallback SVGs.' },
             { name: 'includeShareAlike', in: 'query', required: false, schema: { type: 'boolean', default: false } },
             { name: 'limit', in: 'query', required: false, schema: { type: 'integer', default: 16, minimum: 1, maximum: 60 } },
           ],
@@ -251,11 +254,13 @@ export function startHttpServer({
   jobsRoot = resolve(process.env.BIO_VECTOR_JOBS_DIR || join(tmpdir(), 'bio-vector-kit-jobs')),
   ttlMinutes = Number(process.env.BIO_VECTOR_JOB_TTL_MINUTES || 120),
 } = {}) {
-  if (!isLoopbackHost(host) && !apiKey && !allowUnauthenticated) {
+  const cleanApiKey = String(apiKey || '').trim();
+  if (!isLoopbackHost(host) && !cleanApiKey && !allowUnauthenticated) {
     throw new Error(
       `Refusing to bind non-loopback host "${host}" without BIO_VECTOR_API_KEY. Set BIO_VECTOR_API_KEY (recommended) or BIO_VECTOR_ALLOW_UNAUTHENTICATED=1 to override.`
     );
   }
+  apiKey = cleanApiKey;
 
   mkdirSync(jobsRoot, { recursive: true });
   const markerPath = join(jobsRoot, JOBS_ROOT_MARKER);
@@ -398,12 +403,15 @@ export function startHttpServer({
       if (req.method === 'GET' && pathname === '/api/search') {
         const query = urlObj.searchParams.get('query') || '';
         if (!query) { sendJson(res, req, 400, { error: 'Missing required query parameter `query`' }, allowedOrigins); return; }
+        const includeExternalParam = urlObj.searchParams.get('includeExternal');
         const data = await executeTool(
           'bio_search_assets',
           {
             query,
             source: urlObj.searchParams.get('source') || undefined,
             category: urlObj.searchParams.get('category') || undefined,
+            style: urlObj.searchParams.get('style') || undefined,
+            includeExternal: includeExternalParam === 'true' || includeExternalParam === '1',
             includeShareAlike: urlObj.searchParams.get('includeShareAlike') === 'true',
             limit: urlObj.searchParams.has('limit') ? Number(urlObj.searchParams.get('limit')) : 16,
           },

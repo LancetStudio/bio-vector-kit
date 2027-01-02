@@ -102,9 +102,11 @@ const STANDALONE_PAGE = `<!doctype html><meta charset="utf-8">
 <style>@page{margin:0}html,body{margin:0;padding:0;background:#fff}#host svg{display:block}</style>
 <div id="host"></div>
 <script type="module">
-import * as L from '/bio-kit/standalone-engine.js';
 const q = new URLSearchParams(location.search);
 try {
+  const Lcore = await import('/bio-kit/standalone-engine.js');
+  const BioArt = await import('/bio-kit/bio-art-kit.js');
+  const L = { ...Lcore, ...BioArt };
   const figParam = q.get('fig') || '';
   if (!figParam.startsWith('/') || figParam.startsWith('//') || figParam.includes('://')) {
     throw new Error('Invalid figure module path');
@@ -148,6 +150,11 @@ export function startBridgeServer(projectRoot, foundationRoot, { remote = false 
         res.end(readFileSync(join(PKG_ROOT, 'src', 'standalone-engine.js')));
         return;
       }
+      if (pathname === '/bio-kit/bio-art-kit.js') {
+        res.writeHead(200, { 'content-type': MIME['.js'], 'cache-control': 'no-store' });
+        res.end(readFileSync(join(PKG_ROOT, 'src', 'bio-art-kit.js')));
+        return;
+      }
       if (pathname === '/bio-kit/page.html') {
         res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' });
         res.end(STANDALONE_PAGE);
@@ -162,9 +169,11 @@ export function startBridgeServer(projectRoot, foundationRoot, { remote = false 
         const id = urlObj.searchParams.get('id');
         if (!id) { res.writeHead(400); res.end('Missing id'); return; }
         let svg;
+        let rec = null;
         try {
           const loaded = await loadAssetSvg(id, { catalogOnly: remote });
           svg = loaded.svg;
+          rec = loaded.record;
         } catch (e) {
           res.writeHead(404);
           res.end(String(e.message || e));
@@ -172,9 +181,17 @@ export function startBridgeServer(projectRoot, foundationRoot, { remote = false 
         }
         const palette = urlObj.searchParams.get('palette');
         const tint = urlObj.searchParams.get('tint');
-        const strength = urlObj.searchParams.has('strength') ? Number(urlObj.searchParams.get('strength')) : 0.65;
+        const hasCustomStrength = urlObj.searchParams.has('strength');
+        const strength = hasCustomStrength ? Number(urlObj.searchParams.get('strength')) : 0.65;
         const strokeColor = urlObj.searchParams.get('strokeColor');
-        if (palette || tint || strokeColor) {
+        const isLancetCore = Boolean(rec?.bundledCore || rec?.source === 'lancet-core' || id.startsWith('lancet-core/'));
+        const preserveNativeBiorender =
+          isLancetCore &&
+          palette === 'biorender' &&
+          !tint &&
+          !strokeColor &&
+          !hasCustomStrength;
+        if ((palette || tint || strokeColor) && !preserveNativeBiorender) {
           svg = recolorSvg(svg, { palette, tint, strength, strokeColor });
         }
         const rawPrefix = urlObj.searchParams.get('prefix') || 'bvk';
@@ -575,26 +592,60 @@ export async function renderFigure({
         ? `Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985) incorporating open-access vector assets from ${attributions.join('; ')}.`
         : 'Schematic figures were created using bio-vector-kit (https://github.com/LancetStudio/bio-vector-kit; doi:10.5281/zenodo.25887985).';
 
-      const qa = await cdp.evaluate(`(() => {
+      const qa = await cdp.evaluate(`(async () => {
+        await document.fonts.ready;
         const svg = document.querySelector('#host svg');
         const vb = svg.viewBox.baseVal;
         const r = svg.getBoundingClientRect();
         const sx = vb.width / (r.width || 1), sy = vb.height / (r.height || 1);
-        const texts = [...svg.querySelectorAll('text')].map((t) => {
+        const rootCtm = svg.getScreenCTM();
+        const rootInv = rootCtm ? rootCtm.inverse() : null;
+
+        const textNodes = [...svg.querySelectorAll('text')];
+        const texts = textNodes.map((t) => {
           const b = t.getBoundingClientRect();
           const cs = getComputedStyle(t);
           const attrSize = parseFloat(t.getAttribute('font-size') || '0');
           const compPx = parseFloat(cs.fontSize || '0');
           const sizePt = attrSize > 0 ? attrSize : (compPx > 0 ? +(compPx * sy).toFixed(2) : 0);
-          return {
-            text: (t.textContent || '').trim(),
-            size: sizePt,
+          const lineBoxes = [];
+          const tspans = [...t.querySelectorAll('tspan')];
+          if (tspans.length > 0) {
+            for (const sp of tspans) {
+              const st = (sp.textContent || '').replace(/\\u200B/g, '').trim();
+              if (!st) continue;
+              const sb = sp.getBoundingClientRect();
+              if (sb.width > 0 && sb.height > 0) {
+                lineBoxes.push({
+                  x: (sb.left - r.left) * sx,
+                  y: (sb.top - r.top) * sy,
+                  w: sb.width * sx,
+                  h: sb.height * sy,
+                });
+              }
+            }
+          }
+          const box = {
             x: (b.left - r.left) * sx,
             y: (b.top - r.top) * sy,
             w: b.width * sx,
             h: b.height * sy,
           };
+          if (lineBoxes.length === 0 && box.w > 0 && box.h > 0) lineBoxes.push(box);
+          return {
+            el: t,
+            text: (t.textContent || '').replace(/\\u200B/g, '').trim(),
+            size: sizePt,
+            role: t.getAttribute('data-role') || '',
+            inLabelContainer: Boolean(
+              t.getAttribute('data-role') === 'panel' ||
+              t.closest('[data-part="badge"], [data-part="column-header"], [data-part="column-footer"], [data-part="canvas-title"], [data-part="panel-card"]')
+            ),
+            ...box,
+            lineBoxes,
+          };
         }).filter((t) => t.text && t.w > 0 && t.h > 0);
+
         const overlaps = [];
         for (let i = 0; i < texts.length; i++) {
           for (let j = i + 1; j < texts.length; j++) {
@@ -608,13 +659,207 @@ export async function renderFigure({
           .filter((t) => t.x < -1 || t.y < -1 || t.x + t.w > vb.width + 1 || t.y + t.h > vb.height + 1)
           .map((t) => t.text.slice(0, 30));
         const tiny = texts.filter((t) => t.size > 0 && t.size < 4.95).map((t) => ({ text: t.text.slice(0, 30), size: t.size }));
+
+        // 1. Pure-vector & rasterization hazard detection
         const embeddedRasters = svg.querySelectorAll('image').length;
+        const rasterHazards = [];
+        if (embeddedRasters > 0) {
+          rasterHazards.push({ type: 'embedded-image', count: embeddedRasters, detail: 'SVG contains <image> elements' });
+        }
+        const filterDefs = svg.querySelectorAll('filter').length;
+        let activeFilterEls = 0;
+        let activeBlendEls = 0;
+        const blendModes = new Set();
+        for (const node of svg.querySelectorAll('*')) {
+          if (node.closest('defs')) continue;
+          const attrF = (node.getAttribute('filter') || '').trim().toLowerCase();
+          const cs = getComputedStyle(node);
+          const compF = (cs.filter || '').trim().toLowerCase();
+          if ((attrF && attrF !== 'none') || (compF && compF !== 'none')) {
+            activeFilterEls++;
+          }
+          const mbm = (cs.mixBlendMode || '').trim().toLowerCase();
+          if (mbm && mbm !== 'normal') {
+            activeBlendEls++;
+            blendModes.add(mbm);
+          }
+        }
+        if (filterDefs > 0 || activeFilterEls > 0) {
+          rasterHazards.push({
+            type: 'svg-filter',
+            count: Math.max(filterDefs, activeFilterEls),
+            detail: 'SVG <filter> / feDropShadow causes Chromium PDF rasterization',
+          });
+        }
+        if (activeBlendEls > 0) {
+          rasterHazards.push({
+            type: 'mix-blend-mode',
+            count: activeBlendEls,
+            detail: 'Non-normal mix-blend-mode (' + [...blendModes].join(', ') + ') can rasterize in PDF/Illustrator',
+          });
+        }
+        const maskDefs = svg.querySelectorAll('mask').length;
+        if (maskDefs > 0) {
+          rasterHazards.push({
+            type: 'svg-mask',
+            count: maskDefs,
+            detail: 'SVG <mask> triggers bitmap soft-mask rasterization in Chromium PDF output',
+          });
+        }
+        const vectorPassed = embeddedRasters === 0 && rasterHazards.length === 0;
+
+        // 2. Exact text-vs-boundary crossing QA (checks per-line boxes against data-boundary="true" strokes)
+        const segIntersectsRect = (x1, y1, x2, y2, rx0, ry0, rx1, ry1) => {
+          let t0 = 0, t1 = 1;
+          const dx = x2 - x1, dy = y2 - y1;
+          const checks = [
+            [-dx, x1 - rx0],
+            [dx, rx1 - x1],
+            [-dy, y1 - ry0],
+            [dy, ry1 - y1],
+          ];
+          for (const [p, q] of checks) {
+            if (Math.abs(p) < 1e-9) {
+              if (q < 0) return false;
+            } else {
+              const t = q / p;
+              if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+              else { if (t < t0) return false; if (t < t1) t1 = t; }
+            }
+          }
+          return t0 <= t1;
+        };
+
+        const boundarySamples = [];
+        if (rootInv) {
+          const bNodes = [...svg.querySelectorAll('[data-boundary="true"]')];
+          for (const bn of bNodes) {
+            if (bn.closest('defs, clipPath, mask')) continue;
+            let M = null;
+            try { const ctm = bn.getScreenCTM(); M = ctm ? rootInv.multiply(ctm) : null; } catch {}
+            if (!M) continue;
+            const mapP = (x, y) => [M.a * x + M.c * y + M.e, M.b * x + M.d * y + M.f];
+            const tag = bn.tagName.toLowerCase();
+            const segs = [];
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            const addPt = (p) => {
+              if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+              if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+            };
+            const pushLoop = (pts, closed) => {
+              for (const p of pts) addPt(p);
+              for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]);
+              if (closed && pts.length > 2) segs.push([pts[pts.length - 1][0], pts[pts.length - 1][1], pts[0][0], pts[0][1]]);
+            };
+            if (tag === 'line') {
+              const p1 = mapP(parseFloat(bn.getAttribute('x1') || 0), parseFloat(bn.getAttribute('y1') || 0));
+              const p2 = mapP(parseFloat(bn.getAttribute('x2') || 0), parseFloat(bn.getAttribute('y2') || 0));
+              pushLoop([p1, p2], false);
+            } else if (tag === 'circle') {
+              const cx = parseFloat(bn.getAttribute('cx') || 0), cy = parseFloat(bn.getAttribute('cy') || 0), cr = parseFloat(bn.getAttribute('r') || 0);
+              const pts = [];
+              for (let k = 0; k < 48; k++) {
+                const a = (k / 48) * Math.PI * 2;
+                pts.push(mapP(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr));
+              }
+              pushLoop(pts, true);
+            } else if (tag === 'ellipse') {
+              const cx = parseFloat(bn.getAttribute('cx') || 0), cy = parseFloat(bn.getAttribute('cy') || 0);
+              const rx = parseFloat(bn.getAttribute('rx') || 0), ry = parseFloat(bn.getAttribute('ry') || 0);
+              const pts = [];
+              for (let k = 0; k < 48; k++) {
+                const a = (k / 48) * Math.PI * 2;
+                pts.push(mapP(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry));
+              }
+              pushLoop(pts, true);
+            } else if (tag === 'rect') {
+              const x = parseFloat(bn.getAttribute('x') || 0), y = parseFloat(bn.getAttribute('y') || 0);
+              const w = parseFloat(bn.getAttribute('width') || 0), h = parseFloat(bn.getAttribute('height') || 0);
+              pushLoop([mapP(x, y), mapP(x + w, y), mapP(x + w, y + h), mapP(x, y + h)], true);
+            } else if (typeof bn.getTotalLength === 'function') {
+              try {
+                const total = bn.getTotalLength();
+                if (total > 0) {
+                  const steps = Math.max(8, Math.min(80, Math.ceil(total / 4)));
+                  const pts = [];
+                  for (let k = 0; k <= steps; k++) {
+                    const pt = bn.getPointAtLength((k / steps) * total);
+                    pts.push(mapP(pt.x, pt.y));
+                  }
+                  pushLoop(pts, false);
+                }
+              } catch {}
+            }
+            if (segs.length > 0) {
+              const part = bn.getAttribute('data-part') || bn.closest('[data-part]')?.getAttribute('data-part') || tag;
+              boundarySamples.push({ el: bn, part, segs, minX, minY, maxX, maxY });
+            }
+          }
+        }
+
+        const textBoxCollisions = [];
+        for (const t of texts) {
+          if (t.inLabelContainer) continue;
+          let hit = null;
+          for (const lb of t.lineBoxes) {
+            const pad = 0.8;
+            const rx0 = lb.x + pad, ry0 = lb.y + pad, rx1 = lb.x + lb.w - pad, ry1 = lb.y + lb.h - pad;
+            if (rx1 <= rx0 || ry1 <= ry0) continue;
+            for (const b of boundarySamples) {
+              if (rx1 < b.minX || rx0 > b.maxX || ry1 < b.minY || ry0 > b.maxY) continue;
+              for (const [x1, y1, x2, y2] of b.segs) {
+                if (segIntersectsRect(x1, y1, x2, y2, rx0, ry0, rx1, ry1)) {
+                  hit = { text: t.text.slice(0, 32), boundary: b.part };
+                  break;
+                }
+              }
+              if (hit) break;
+            }
+            if (hit) break;
+          }
+          if (hit) textBoxCollisions.push(hit);
+        }
+
+        // 3. Visual craft warnings (conflicting untinted mixed sources, large flat primitives, rasters)
+        const visualWarnings = [];
+        if (embeddedRasters > 0) {
+          visualWarnings.push('Embedded raster <image> detected (' + embeddedRasters + ')');
+        }
+        const untintedSources = new Set();
+        for (const g of svg.querySelectorAll('[data-bio-asset]')) {
+          const aid = g.getAttribute('data-bio-asset') || '';
+          const src = aid.split('/')[0];
+          if (src && !g.getAttribute('data-tint')) untintedSources.add(src);
+        }
+        if (untintedSources.has('togotv') && untintedSources.has('niaid-bioart')) {
+          visualWarnings.push('Mixed untinted togotv (pseudo-3D) and niaid-bioart (outlined) assets may clash visually; consider tinting or matching styles.');
+        }
+
+        const SKIP_FLAT = '[data-bio-asset], [data-role="background"], [data-role="shadow"], [data-part="panel-card"], [data-part="badge"], [data-part="open-canvas"], [data-part="column-header"], [data-part="column-footer"], [data-part="canvas-title"], [data-part="zoom-circle"], [data-part="prohibition-badge"], [data-label-container="true"], defs, clipPath, mask';
+        let flatLargeCount = 0;
+        for (const sh of svg.querySelectorAll('circle, ellipse, rect')) {
+          if (sh.closest(SKIP_FLAT)) continue;
+          const fill = (sh.getAttribute('fill') || getComputedStyle(sh).fill || '').trim().toLowerCase();
+          if (!fill || fill === 'none' || fill === 'transparent' || fill.startsWith('url(')) continue;
+          if (fill === '#ffffff' || fill === 'rgb(255, 255, 255)') continue;
+          const sb = sh.getBoundingClientRect();
+          const area = (sb.width * sx) * (sb.height * sy);
+          if (area > 450) flatLargeCount++;
+        }
+        if (flatLargeCount > 0) {
+          visualWarnings.push(flatLargeCount + ' large flat-filled geometric primitive(s) (>450 pt²) without gradient shading; consider 2.5D organic components.');
+        }
+
         return {
           textCount: texts.length,
           overlaps,
           clipped,
           tiny,
           embeddedRasters,
+          vectorPassed,
+          rasterHazards,
+          textBoxCollisions,
+          visualWarnings,
           passed: overlaps.length === 0 && clipped.length === 0 && tiny.length === 0,
         };
       })()`, remainingMs());
