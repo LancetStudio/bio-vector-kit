@@ -1,0 +1,75 @@
+name: Release (npm + Official MCP Registry via OIDC)
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for both npm Trusted Publishing OIDC and MCP Registry OIDC
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.69
+
+    steps:
+      - name: Checkout released commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure npm CLI supports Trusted Publishing OIDC (>= 11.5.1)
+        run: npm install -g npm@latest && npm --version
+
+      - name: Verify release tag matches package.json & server.json
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = (process.env.GITHUB_REF_NAME || "").replace(/^v/, "");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const srv = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            if (!tag) throw new Error("Missing release tag");
+            if (pkg.version !== tag) throw new Error(`package.json (${pkg.version}) !== tag (${tag})`);
+            if (srv.version !== tag) throw new Error(`server.json (${srv.version}) !== tag (${tag})`);
+            if (srv.packages?.[0]?.version !== tag) throw new Error(`server.json package version !== tag (${tag})`);
+            console.log(`Version check passed: ${tag}`);
+          '
+
+      - name: Run full smoke & security test suite
+        run: node ./test/smoke.mjs
+
+      - name: Publish to npm via Trusted Publishing (OIDC + Provenance)
+        run: npm publish --provenance --access public
+
+      - name: Install cosign for mcp-publisher verification
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify pinned mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate server.json and wait for npm version propagation
+        run: |
+          ./mcp-publisher validate server.json
+          ./mcp-publisher wait-for-npm --timeout=10m server.json
+
+      - name: Authenticate & publish to Official MCP Registry via GitHub OIDC
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
