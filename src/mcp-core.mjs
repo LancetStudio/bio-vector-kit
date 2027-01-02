@@ -11,11 +11,12 @@ import { renderContactSheet } from './contact-sheet.mjs';
 import { renderFigure } from './render-bridge.mjs';
 import { openInIllustrator } from './illustrator-bridge.mjs';
 import { syncAssets } from './sync/index.mjs';
+import { getTemplate, listTemplates } from './templates.mjs';
 import { findChrome, findSchematicFoundation, getAssetsDir, getDataHome } from './paths.mjs';
 
 export const SERVER_INFO = {
   name: 'bio-vector-kit',
-  version: '0.2.0',
+  version: '0.3.0',
 };
 
 const ALL_TOOLS = [
@@ -144,6 +145,40 @@ const ALL_TOOLS = [
           description: 'Skip SVG output (default false).',
         },
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'bio_list_templates',
+    remoteSafe: true,
+    description:
+      'List curated, visually verified BioRender-style publication figure templates (two-panel comparison, intracellular signaling cascade, organ-to-microenvironment zoom, 4-step experimental workflow) that AI agents can adapt.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'bio_get_template',
+    remoteSafe: true,
+    description:
+      'Retrieve the complete runnable ESM figure script source code for a curated template ID returned by bio_list_templates, ready to customize and pass into bio_render_figure.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          enum: [
+            'two-panel-comparison',
+            'intracellular-signaling',
+            'organ-to-microenvironment',
+            'experimental-workflow',
+          ],
+          description: 'Template identifier.',
+        },
+      },
+      required: ['id'],
       additionalProperties: false,
     },
   },
@@ -338,6 +373,14 @@ export async function executeTool(name, args = {}, ctx = {}) {
         noPdf: Boolean(args.noPdf),
         noSvg: Boolean(args.noSvg),
       });
+    }
+
+    case 'bio_list_templates': {
+      return { templates: listTemplates() };
+    }
+
+    case 'bio_get_template': {
+      return getTemplate(args.id);
     }
 
     case 'bio_sync_assets': {

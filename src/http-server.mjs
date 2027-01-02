@@ -28,6 +28,31 @@ function buildOpenApiSpec(serverUrl) {
     },
     servers: [{ url: serverUrl || 'http://127.0.0.1:3845' }],
     paths: {
+      '/api/templates': {
+        get: {
+          operationId: 'listBioTemplates',
+          summary: 'List curated BioRender-style scientific figure templates',
+          responses: { '200': { description: 'Template catalog JSON' } },
+        },
+      },
+      '/api/templates/{id}': {
+        get: {
+          operationId: 'getBioTemplate',
+          summary: 'Retrieve full runnable ESM template code by ID',
+          parameters: [
+            {
+              name: 'id',
+              in: 'path',
+              required: true,
+              schema: {
+                type: 'string',
+                enum: ['two-panel-comparison', 'intracellular-signaling', 'organ-to-microenvironment', 'experimental-workflow'],
+              },
+            },
+          ],
+          responses: { '200': { description: 'Template metadata and code' } },
+        },
+      },
       '/api/stats': {
         get: {
           operationId: 'getCatalogStats',
@@ -256,6 +281,15 @@ export function startHttpServer({
       }
 
       // REST API endpoints (ChatGPT Actions / Dify / Coze / n8n)
+      if (req.method === 'GET' && pathname === '/api/templates') {
+        sendJson(res, 200, await executeTool('bio_list_templates', {}, ctx));
+        return;
+      }
+      if (req.method === 'GET' && pathname.startsWith('/api/templates/')) {
+        const id = decodeURIComponent(pathname.slice('/api/templates/'.length));
+        sendJson(res, 200, await executeTool('bio_get_template', { id }, ctx));
+        return;
+      }
       if (req.method === 'GET' && pathname === '/api/stats') {
         sendJson(res, 200, await executeTool('bio_catalog_stats', {}, ctx));
         return;

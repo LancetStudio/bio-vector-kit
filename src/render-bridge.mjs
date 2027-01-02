@@ -221,7 +221,10 @@ export async function renderFigure({
   mkdirSync(out, { recursive: true });
 
   const foundation = standalone ? null : findSchematicFoundation();
-  const pageRoute = foundation ? '/engine/page.html' : '/bio-kit/page.html';
+  // Always boot /bio-kit/page.html so built-in L.* BioRender primitives (bilayer, panelCard,
+  // geneTrack, channel, ptmTag, badge, curveArrow, zoomCircle, etc.) work consistently everywhere,
+  // while still serving /engine/* and /fonts/* from companion schematic-figure when present.
+  const pageRoute = '/bio-kit/page.html';
 
   const { srv, port } = await startBridgeServer(projRoot, foundation);
   const cdp = await launchHeadlessChrome();

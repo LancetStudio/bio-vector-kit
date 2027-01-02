@@ -16,10 +16,41 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Run smoke & MCP protocol tests
+      - name: Run smoke, stdio MCP, HTTP MCP & security tests
         run: node ./test/smoke.mjs
-      - name: Verify CLI help, stats & setup dry-run
+      - name: Verify CLI commands (help, stats, templates, setup dry-run)
         run: |
           node ./bin/biofig.mjs help
           node ./bin/biofig.mjs stats
+          node ./bin/biofig.mjs templates
           node ./bin/biofig.mjs setup --dry-run
+
+  docker-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image (Node 24 + Chromium + fonts)
+        run: docker build -t bio-vector-kit:ci .
+      - name: Start container & verify live Remote MCP + OpenAPI + Chromium render
+        run: |
+          docker run -d --name bvk-ci -p 13845:3845 \
+            -e BIO_VECTOR_API_KEY=ci-secret \
+            -e PUBLIC_BASE_URL=http://127.0.0.1:13845 \
+            bio-vector-kit:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:13845/health >/dev/null; then break; fi
+            sleep 0.5
+          done
+          curl -sf http://127.0.0.1:13845/health
+          curl -sf http://127.0.0.1:13845/openapi.json | grep -q '"/api/templates"'
+          # Render a self-contained procedural figure inside Chromium container (no external network dependency)
+          RES=$(curl -sf -X POST http://127.0.0.1:13845/api/render \
+            -H "Authorization: Bearer ci-secret" \
+            -H "Content-Type: application/json" \
+            -d '{"dpi":150,"code":"export const figure={name:\"ci_test\",widthMM:100,heightMM:60}; export default async function draw(F,L){ L.bilayer(F.root,[[10,80],[140,70],[270,80]],{half:5}); L.channel(F.root,140,72,{}); L.badge(F.root,140,35,\"CI Vector OK\",{}); }"}')
+          echo "$RES"
+          PNG_URL=$(echo "$RES" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); if(!d.qa?.passed) process.exit(1); console.log(d.urls.png);')
+          SVG_URL=$(echo "$RES" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.urls.svg);')
+          curl -sfI "$PNG_URL" | grep -qi "image/png"
+          curl -sf "$SVG_URL" | grep -q "<svg"
+          docker rm -f bvk-ci

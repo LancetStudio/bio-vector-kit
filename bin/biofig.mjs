@@ -31,6 +31,7 @@ import { renderFigure } from '../src/render-bridge.mjs';
 import { openInIllustrator } from '../src/illustrator-bridge.mjs';
 import { runDoctor, runSetup } from '../src/setup.mjs';
 import { startHttpServer } from '../src/http-server.mjs';
+import { getTemplate, listTemplates } from '../src/templates.mjs';
 import { syncAssets } from '../src/sync/index.mjs';
 import { findSchematicFoundation, getDataHome } from '../src/paths.mjs';
 
@@ -70,6 +71,8 @@ Commands:
   biofig sync --mirror <tar.gz URL>             Restore pre-normalized assets from personal mirror (e.g. R2)
   biofig search "<query>" [--source S]          Bilingual (ZH/EN) biomedical SVG asset search
   biofig preview <id1> <id2> ... [--palette P]  Render visual contact sheet PNG of candidate SVGs
+  biofig templates                              List built-in BioRender-style publication templates
+  biofig template <id> [--out fig.mjs]          Print or copy a template script to customize
   biofig render <fig.mjs> [--out dir] [--dpi N] Render true-vector SVG, PDF, 600 DPI PNG + QA check
   biofig pack-mirror <out.tar.gz>               Pack local normalized assets + catalog for private R2/S3 mirror
   biofig open-ai <figure.svg>                   Open SVG as native editable layers in macOS Adobe Illustrator
@@ -150,6 +153,22 @@ try {
       columns: flags.cols ? Number(flags.cols) : 4,
     });
     console.log(JSON.stringify(res, null, 2));
+  } else if (cmd === 'templates') {
+    console.log(JSON.stringify({ templates: listTemplates() }, null, 2));
+  } else if (cmd === 'template') {
+    const id = pos[1];
+    if (!id) throw new Error('Usage: biofig template <id> [--out path.mjs]');
+    const tpl = getTemplate(id);
+    if (typeof flags.out === 'string') {
+      const { writeFileSync, mkdirSync } = await import('node:fs');
+      const { dirname } = await import('node:path');
+      const dest = resolve(flags.out);
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, tpl.code, 'utf8');
+      console.log(JSON.stringify({ id: tpl.id, written: dest }, null, 2));
+    } else {
+      process.stdout.write(tpl.code);
+    }
   } else if (cmd === 'render') {
     const figPath = pos[1];
     if (!figPath) throw new Error('Usage: biofig render <figure.mjs> [--out dir] [--dpi 600]');

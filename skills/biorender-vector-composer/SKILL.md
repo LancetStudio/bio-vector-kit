@@ -10,7 +10,7 @@ description: >
 compatibility: Requires Node.js >= 22 and Chrome, Chromium, or Edge installed locally.
 metadata:
   author: LancetStudio
-  version: "0.2.0"
+  version: "0.3.0"
   repository: https://github.com/LancetStudio/bio-vector-kit
 ---
 
@@ -27,10 +27,11 @@ BioRender achieves publication polish by combining:
 
 ## Mandatory 5-Step Workflow
 
-### Step 1 — Check Local Catalog & Plan the Visual Skeleton
+### Step 1 — Check Local Catalog, Pick a Template & Plan the Visual Skeleton
+- Call `bio_list_templates` (and `bio_get_template`) to reuse a visually verified BioRender skeleton when it matches your figure type (`two-panel-comparison`, `intracellular-signaling`, `organ-to-microenvironment`, or `experimental-workflow`).
 - Call `bio_catalog_stats` (or run `biofig stats`) to verify catalog status and available themes.
 - Break the requested mechanism into **spatial zones** (e.g., Panel a vs Panel b comparison, Extracellular → Membrane → Cytoplasm → Nucleus, or Organ → Microenvironment zoom inset).
-- Separate **Asset Elements** (organs, specialized cells, mice, instruments → search library) from **Procedural Elements** (curved membranes, signaling arrows, receptors spanning a curve, labels, callout boxes → code).
+- Separate **Asset Elements** (organs, specialized cells, mice, instruments → search library) from **Procedural Elements** (`L.bilayer`, `L.channel`, `L.dna`, `L.mrna`, `L.geneTrack`, `L.ptmTag`, `L.vesicle`, `L.cytokines`, `L.zoomCircle`, `L.panelCard`, `L.badge`, `L.curveArrow`, `L.legend`).
 
 ### Step 2 — Search & Visually Inspect Candidate SVG Assets (Never Pick Blindly!)
 - Call `bio_search_assets` with Chinese or English queries (`"巨噬细胞"`, `"T cell"`, `"femur bone"`, `"mitochondria"`, `"mouse"`, `"blood vessel"`, etc.).

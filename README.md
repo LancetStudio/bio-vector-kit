@@ -39,6 +39,27 @@
 
 ---
 
+## Built-In BioRender-Style Templates (`bio_list_templates` / `biofig templates`)
+
+Just like BioRender's template library, `bio-vector-kit` ships **4 visually verified, 100% standalone true-vector templates** that AI agents can inspect (`bio_get_template`) and customize in seconds:
+
+| Template ID | Best For | Built-In Showcase |
+| :--- | :--- | :--- |
+| `two-panel-comparison` | Untreated vs. intervention mechanisms (`a \| b`) | Shown in hero banner above ([source](./examples/tme-immunotherapy-demo.mjs)) |
+| `intracellular-signaling` | GPCR/RTK, phosphorylation P-tags, gene promoter, mRNA & translation | [source](./templates/intracellular-signaling.mjs) |
+| `organ-to-microenvironment` | Macro organ / animal model → circular magnifier zoom → cellular niche | [source](./templates/organ-to-microenvironment.mjs) |
+| `experimental-workflow` | 4-step preclinical / multi-omics grant & Methods roadmap | [source](./templates/experimental-workflow.mjs) |
+
+<p align="center">
+  <img src="./docs/assets/templates/intracellular-signaling.png" alt="Intracellular Signaling Template" width="49%" />
+  <img src="./docs/assets/templates/organ-to-microenvironment.png" alt="Organ to Microenvironment Zoom Template" width="49%" />
+</p>
+<p align="center">
+  <img src="./docs/assets/templates/experimental-workflow.png" alt="Experimental Workflow Template" width="98%" />
+</p>
+
+---
+
 ## Visual Asset Picking (Zero Blind Guessing)
 
 Before composing a figure, your AI agent searches **9,078 icons in English or Chinese** and renders a numbered **Visual Contact Sheet** harmonized to your target journal palette (*BioRender Classic*, *Nature Reviews*, *Cell*, *NSFC Grant*, or *Grayscale*):
@@ -188,6 +209,7 @@ Once connected, just talk to your AI naturally — no coding needed:
 | `bio_catalog_stats` | `biofig stats` | Inspect indexed vector counts, themes, and local runtime status |
 | `bio_search_assets` | `biofig search "<query>"` | Bilingual (EN/ZH) search across 9,078 open biomedical SVGs |
 | `bio_preview_assets` | `biofig preview <id1> <id2>` | Generate a numbered contact-sheet PNG with live palette harmonization |
+| `bio_list_templates` / `bio_get_template` | `biofig templates` / `biofig template <id>` | Browse & fetch 4 visually verified BioRender-style starter scripts |
 | `bio_render_figure` | `biofig render <fig.mjs>` | Render true-vector `.svg`, `.pdf`, 600 DPI `.png`, thumbnail, QA & attributions |
 | `bio_sync_assets` | `biofig sync [--download-all]` | Refresh upstream URL index (~10 s) or pre-download all SVGs for offline work |
 | `bio_open_illustrator` | `biofig open-ai <fig.svg>` | macOS: Open `.svg` directly in Adobe Illustrator as editable vector layers |

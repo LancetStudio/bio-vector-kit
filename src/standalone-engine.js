@@ -426,8 +426,266 @@ export function zoomCircle(parent, [tx, ty, tr], [cx, cy], R, opts = {}) {
   el(g, 'line', { x1: tx - nx * tr, y1: ty - ny * tr, x2: cx - nx * R, y2: cy - ny * R, stroke, 'stroke-width': 0.7, 'stroke-dasharray': opts.dash ?? '2.5 2' });
   el(g, 'circle', { cx: tx, cy: ty, r: tr, fill: 'none', stroke, 'stroke-width': 0.85, 'stroke-dasharray': '2 1.5' });
   el(g, 'circle', { cx, cy, r: R, fill: opts.fill ?? '#FFFFFF', stroke, 'stroke-width': 1.1 });
-  const inner = el(g, 'g');
+  const clipId = `bvk-zoom-clip-${++uid}`;
+  const svgRoot = ((parent && parent.node) || parent).ownerSVGElement || document.querySelector('#host svg');
+  let defs = svgRoot?.querySelector('defs');
+  if (svgRoot && !defs) { defs = el(null, 'defs'); svgRoot.insertBefore(defs, svgRoot.firstChild); }
+  if (defs) {
+    const cp = el(defs, 'clipPath', { id: clipId });
+    el(cp, 'circle', { cx, cy, r: R - 0.8 });
+  }
+  const inner = el(g, 'g', defs ? { 'clip-path': `url(#${clipId})` } : {});
   return { node: g, inner, ports: { target: [tx, ty], center: [cx, cy], left: [cx - R, cy], right: [cx + R, cy], top: [cx, cy - R], bottom: [cx, cy + R] } };
+}
+
+/**
+ * BioRender-style rounded comparison panel card with a clean colored header band.
+ */
+export function panelCard(parent, x, y, w, h, title, opts = {}) {
+  const r = opts.r ?? 7;
+  const headerH = opts.headerH ?? 18;
+  const fill = opts.fill ?? '#F8FAFC';
+  const stroke = opts.stroke ?? '#CBD5E1';
+  const headerFill = opts.headerFill ?? '#E2EEF4';
+  const titleColor = opts.titleColor ?? '#1E293B';
+  const g = el(parent, 'g', { 'data-part': 'panel-card' });
+  rect(g, x, y, w, h, { r, fill, stroke, width: opts.width ?? 0.85 });
+  if (title) {
+    rect(g, x + 0.4, y + 0.4, w - 0.8, headerH, { r: r - 0.4, fill: headerFill });
+    rect(g, x + 0.4, y + headerH - 7, w - 0.8, 7, { fill: headerFill });
+    text(g, x + 8, y + headerH * 0.67, title, { size: opts.titleSize ?? 7.6, color: titleColor, role: 'panel' });
+  }
+  return {
+    node: g,
+    body: { x, y: y + (title ? headerH : 0), w, h: h - (title ? headerH : 0) },
+    ports: { center: [x + w / 2, y + h / 2], left: [x, y + h / 2], right: [x + w, y + h / 2], top: [x + w / 2, y], bottom: [x + w / 2, y + h] },
+  };
+}
+
+/**
+ * Ribbon double-helix DNA segment along x from x0 to x1 centered at cy (rotatable).
+ */
+export function dna(parent, x0, x1, cy, opts = {}) {
+  const amp = opts.amp ?? 5.5;
+  const period = opts.period ?? 24;
+  const c1 = opts.c1 ?? '#3B7EA1';
+  const c2 = opts.c2 ?? '#81B29A';
+  const rung = opts.rung ?? '#94A3B8';
+  const w = opts.width ?? 1.5;
+  const len = x1 - x0;
+  const g = el(parent, 'g', {
+    'data-part': 'dna',
+    transform: opts.angle ? `rotate(${opts.angle} ${x0} ${cy})` : undefined,
+  });
+  const steps = Math.max(24, Math.ceil(len / 2));
+  const p1 = [], p2 = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = x0 + (i / steps) * len;
+    const ph = ((x - x0) / period) * Math.PI * 2;
+    p1.push([x, cy + Math.sin(ph) * amp]);
+    p2.push([x, cy + Math.sin(ph + Math.PI * 0.72) * amp]);
+  }
+  // Base-pair rungs
+  const rungStep = opts.rungStep ?? 4.5;
+  for (let rx = x0 + 3; rx < x1 - 2; rx += rungStep) {
+    const ph = ((rx - x0) / period) * Math.PI * 2;
+    const y1 = cy + Math.sin(ph) * amp;
+    const y2 = cy + Math.sin(ph + Math.PI * 0.72) * amp;
+    if (Math.abs(y1 - y2) > 1.8) {
+      el(g, 'line', { x1: rx.toFixed(2), y1: y1.toFixed(2), x2: rx.toFixed(2), y2: y2.toFixed(2), stroke: rung, 'stroke-width': 0.65, opacity: 0.8 });
+    }
+  }
+  const toPath = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
+  el(g, 'path', { d: toPath(p2), fill: 'none', stroke: c2, 'stroke-width': w, 'stroke-linecap': 'round' });
+  el(g, 'path', { d: toPath(p1), fill: 'none', stroke: c1, 'stroke-width': w, 'stroke-linecap': 'round' });
+  return { node: g, ports: { left: [x0, cy], right: [x1, cy], center: [(x0 + x1) / 2, cy] } };
+}
+
+/**
+ * Single-stranded wavy mRNA with optional 5' cap and 3' poly(A) tail.
+ */
+export function mrna(parent, a, b, opts = {}) {
+  const amp = opts.amp ?? 3.2;
+  const waves = opts.waves ?? 6;
+  const color = opts.color ?? '#D96B6B';
+  const width = opts.width ?? 1.25;
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;
+  const g = el(parent, 'g', { 'data-part': 'mrna' });
+  const n = Math.max(24, waves * 10);
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n;
+    const s = Math.sin(f * waves * Math.PI * 2) * amp;
+    pts.push([a[0] + ux * len * f + nx * s, a[1] + uy * len * f + ny * s]);
+  }
+  el(g, 'path', {
+    d: pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '),
+    fill: 'none',
+    stroke: color,
+    'stroke-width': width,
+    'stroke-linecap': 'round',
+  });
+  if (opts.cap !== false) {
+    el(g, 'circle', { cx: a[0], cy: a[1], r: width * 1.6, fill: opts.capColor ?? '#E5A068', stroke: '#7C4D1E', 'stroke-width': 0.5 });
+  }
+  if (opts.tail) {
+    text(g, b[0] + ux * 4, b[1] + uy * 4 + 2, 'AAA...', { size: 5.2, color, weight: 'bold' });
+  }
+  return { node: g, ports: { start: a, end: b, center: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] } };
+}
+
+/**
+ * Gene locus / transcription construct: horizontal DNA axis, bent TSS promoter arrow, and colored exons.
+ */
+export function geneTrack(parent, x0, x1, y, exons = [], opts = {}) {
+  const g = el(parent, 'g', { 'data-part': 'gene-track' });
+  const color = opts.color ?? '#334155';
+  line(g, [x0, y], [x1, y], { color, width: opts.width ?? 1.2 });
+  if (opts.promoter !== false) {
+    const px = x0 + (opts.promoterX ?? 16);
+    const ph = opts.promoterH ?? 10;
+    const pw = opts.promoterW ?? 12;
+    el(g, 'path', {
+      d: `M${px},${y} L${px},${y - ph} L${px + pw},${y - ph}`,
+      fill: 'none',
+      stroke: color,
+      'stroke-width': 1.0,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    el(g, 'polygon', {
+      points: `${px + pw + 3.5},${y - ph} ${px + pw - 0.5},${y - ph - 2.4} ${px + pw - 0.5},${y - ph + 2.4}`,
+      fill: color,
+    });
+  }
+  const eh = opts.exonH ?? 8.5;
+  for (const ex of exons) {
+    const exX = x0 + ex.x;
+    const exW = ex.w ?? 20;
+    rect(g, exX, y - eh / 2, exW, eh, {
+      r: 1.8,
+      fill: ex.fill ?? '#5299B0',
+      stroke: ex.stroke ?? '#234E5E',
+      width: 0.7,
+    });
+    if (ex.label) {
+      text(g, exX + exW / 2, y, ex.label, {
+        size: ex.size ?? 5.5,
+        weight: 'bold',
+        color: ex.textColor ?? '#FFFFFF',
+        anchor: 'middle',
+        valign: 'middle',
+      });
+    }
+  }
+  if (opts.ends) {
+    text(g, x0 - 4, y, "5'", { size: 5.5, anchor: 'end', valign: 'middle', color: '#475569' });
+    text(g, x1 + 4, y, "3'", { size: 5.5, anchor: 'start', valign: 'middle', color: '#475569' });
+  }
+  return { node: g, ports: { left: [x0, y], right: [x1, y], center: [(x0 + x1) / 2, y] } };
+}
+
+/**
+ * Transmembrane barrel pore / ion channel / gap junction complex spanning a bilayer.
+ */
+export function channel(parent, cx, cy, opts = {}) {
+  const n = opts.n ?? 5;
+  const w = opts.w ?? 16;
+  const h = opts.h ?? 17;
+  const fill = opts.fill ?? '#5299B0';
+  const stroke = opts.stroke ?? '#255263';
+  const lumen = opts.lumen ?? '#E8F4F8';
+  const g = el(parent, 'g', {
+    'data-part': 'channel',
+    transform: opts.rotate ? `rotate(${opts.rotate} ${cx} ${cy})` : undefined,
+  });
+  const staveW = Math.max(1.8, (w / n) * 0.82);
+  for (let i = 0; i < n; i++) {
+    const f = n === 1 ? 0 : (i / (n - 1)) - 0.5;
+    const sx = cx + f * (w - staveW) - staveW / 2;
+    rect(g, sx, cy - h / 2, staveW, h, { r: staveW / 2, fill, stroke, width: 0.55 });
+  }
+  rect(g, cx - w * 0.16, cy - h * 0.44, w * 0.32, h * 0.88, { r: 1, fill: lumen, opacity: 0.88 });
+  return { node: g, ports: { center: [cx, cy], top: [cx, cy - h / 2], bottom: [cx, cy + h / 2], left: [cx - w / 2, cy], right: [cx + w / 2, cy] } };
+}
+
+/**
+ * Phosphorylation or PTM glowing badge ("P", "Ub", "Ac", "Me").
+ */
+export function ptmTag(parent, cx, cy, label = 'P', opts = {}) {
+  const r = opts.r ?? 4.8;
+  const fill = opts.fill ?? '#E06055';
+  const stroke = opts.stroke ?? '#8F2420';
+  const g = el(parent, 'g', { 'data-part': 'ptm' });
+  circle(g, cx, cy, r, { fill, stroke, width: 0.6 });
+  text(g, cx, cy, label, { size: opts.size ?? r * 1.15, weight: 'bold', color: opts.color ?? '#FFFFFF', anchor: 'middle', valign: 'middle' });
+  return { node: g, ports: { center: [cx, cy], top: [cx, cy - r], bottom: [cx, cy + r], left: [cx - r, cy], right: [cx + r, cy] } };
+}
+
+/**
+ * Membrane-bound vesicle / exosome / autophagosome (supports double membrane and clipped cargo).
+ */
+export function vesicle(parent, cx, cy, r, opts = {}) {
+  const fill = opts.fill ?? '#F8EFE6';
+  const stroke = opts.stroke ?? '#B88755';
+  const g = el(parent, 'g', { 'data-part': 'vesicle' });
+  circle(g, cx, cy, r, { fill, stroke, width: opts.width ?? 1.1 });
+  if (opts.double) {
+    circle(g, cx, cy, r * 0.82, { fill: opts.innerFill ?? fill, stroke, width: 0.8, opacity: 0.9 });
+  }
+  const inner = el(g, 'g');
+  return { node: g, inner, ports: { center: [cx, cy], top: [cx, cy - r], bottom: [cx, cy + r], left: [cx - r, cy], right: [cx + r, cy] } };
+}
+
+/**
+ * Secreted cytokine / chemokine / exosome particle burst along a cone or cloud (deterministic seed).
+ */
+export function cytokines(parent, x, y, angleDeg, len, opts = {}) {
+  const n = opts.n ?? 12;
+  const spread = ((opts.spread ?? 42) * Math.PI) / 180;
+  const rad = (angleDeg * Math.PI) / 180;
+  const color = opts.color ?? '#E07A5F';
+  const stroke = opts.stroke ?? '#8F3F2B';
+  const baseR = opts.r ?? 1.8;
+  let seed = (opts.seed ?? 42) >>> 0;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const g = el(parent, 'g', { 'data-part': 'cytokines' });
+  for (let i = 0; i < n; i++) {
+    const dist = (0.2 + 0.8 * rand()) * len;
+    const a = rad + (rand() - 0.5) * spread;
+    const pr = baseR * (0.72 + 0.55 * rand());
+    circle(g, x + Math.cos(a) * dist, y + Math.sin(a) * dist, pr, {
+      fill: color,
+      stroke,
+      width: 0.35,
+      opacity: 0.65 + 0.3 * rand(),
+    });
+  }
+  return { node: g };
+}
+
+/**
+ * Compact horizontal or vertical legend strip.
+ */
+export function legend(parent, x, y, items, opts = {}) {
+  const horizontal = opts.horizontal !== false;
+  const gap = opts.gap ?? (horizontal ? 72 : 12);
+  const size = opts.size ?? 5.8;
+  const g = el(parent, 'g', { 'data-part': 'legend' });
+  items.forEach((it, idx) => {
+    const ix = horizontal ? x + idx * gap : x;
+    const iy = horizontal ? y : y + idx * gap;
+    if (it.kind === 'line') {
+      line(g, [ix, iy], [ix + 11, iy], { color: it.color ?? '#334155', width: 1.2, dash: it.dash });
+    } else {
+      circle(g, ix + 4, iy, 3.2, { fill: it.color ?? '#4A90A4', stroke: it.stroke ?? '#334155', width: 0.5 });
+    }
+    text(g, ix + 13, iy, it.label, { size, color: '#334155', valign: 'middle' });
+  });
+  return { node: g };
 }
 
 export function manifest(F) {

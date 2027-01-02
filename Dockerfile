@@ -16,6 +16,7 @@ COPY src ./src
 COPY palettes ./palettes
 COPY index ./index
 COPY skills ./skills
+COPY templates ./templates
 COPY examples ./examples
 
 RUN chmod +x /app/bin/biofig.mjs /app/src/mcp-server.mjs /app/src/http-server.mjs \

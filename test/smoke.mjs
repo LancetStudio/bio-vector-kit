@@ -104,6 +104,11 @@ try {
   const searchRes = await (await fetch(`${base}/api/search?query=macrophage&limit=3`, { headers })).json();
   assert.ok(searchRes.returned >= 1);
 
+  const tplList = await (await fetch(`${base}/api/templates`, { headers })).json();
+  assert.equal(tplList.templates.length, 4);
+  const tplOne = await (await fetch(`${base}/api/templates/intracellular-signaling`, { headers })).json();
+  assert.ok(tplOne.code.includes('L.geneTrack'));
+
   // Streamable HTTP MCP tools/list must hide local-only bio_open_illustrator
   const mcpList = await (await fetch(`${base}/mcp`, {
     method: 'POST',
@@ -113,6 +118,8 @@ try {
   const remoteNames = mcpList.result.tools.map((t) => t.name);
   assert.ok(remoteNames.includes('bio_search_assets'));
   assert.ok(remoteNames.includes('bio_render_figure'));
+  assert.ok(remoteNames.includes('bio_list_templates'));
+  assert.ok(remoteNames.includes('bio_get_template'));
   assert.ok(!remoteNames.includes('bio_open_illustrator'), 'Local macOS Illustrator tool must not be exposed remotely');
 
   // Security boundary: arbitrary figPath read must be blocked in remote mode

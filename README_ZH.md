@@ -38,6 +38,27 @@
 
 ---
 
+## 内置 4 套 BioRender 级模板库（`bio_list_templates` / `biofig templates`）
+
+和 BioRender 一样，工具包内置了 **4 套经视觉验收、零外部依赖的真矢量经典骨架模板**，AI 可直接调用 `bio_get_template` 拿来改字换图，大幅提升一次成图成功率：
+
+| 模板 ID | 适用科研场景 | 源码 |
+| :--- | :--- | :--- |
+| `two-panel-comparison` | 左右对照机制图（`a \| b` 对照 vs 干预） | 见顶部主图（[源码](./examples/tme-immunotherapy-demo.mjs)） |
+| `intracellular-signaling` | 胞内信号通路（7-TM 受体、磷酸化 P 标签、基因启动子、mRNA 与核糖体翻译） | [源码](./templates/intracellular-signaling.mjs) |
+| `organ-to-microenvironment` | 跨尺度宏观器官/实验鼠 → 放大镜微环境剖面 → 细胞互作 | [源码](./templates/organ-to-microenvironment.mjs) |
+| `experimental-workflow` | 4 步实验技术路线 / 基金标书与 Methods 流程图 | [源码](./templates/experimental-workflow.mjs) |
+
+<p align="center">
+  <img src="./docs/assets/templates/intracellular-signaling.png" alt="胞内信号通路模板" width="49%" />
+  <img src="./docs/assets/templates/organ-to-microenvironment.png" alt="器官到微环境放大模板" width="49%" />
+</p>
+<p align="center">
+  <img src="./docs/assets/templates/experimental-workflow.png" alt="实验技术路线模板" width="98%" />
+</p>
+
+---
+
 ## AI “用眼睛挑图”：统一配色视觉联系表
 
 画图前，AI 可以用中英文秒搜 **9,078 个开源医学矢量图标**，一键生成统一到目标期刊色板（*BioRender Classic* / *Nature Reviews* / *Cell* / *国自然 NSFC* / *黑白印刷*）的编号联系表，挑出画风最搭的元件后再拼图：
@@ -185,6 +206,7 @@ docker compose up -d
 | `bio_catalog_stats` | `biofig stats` | 查看索引素材数量、配色主题及运行环境状态 |
 | `bio_search_assets` | `biofig search "巨噬细胞"` | 中英文语义检索 9,078 个开源生物医学 SVG |
 | `bio_preview_assets` | `biofig preview <id1> <id2>` | 生成带编号与配色预览的联系表 PNG，辅助 AI 挑图 |
+| `bio_list_templates` / `bio_get_template` | `biofig templates` / `biofig template <id>` | 浏览并获取 4 套内置 BioRender 级真矢量机制/流程模板源码 |
 | `bio_render_figure` | `biofig render <fig.mjs>` | 渲染真矢量 `.svg`、`.pdf`、600 DPI `.png`、缩略图、防重叠质检与版权致谢清单 |
 | `bio_sync_assets` | `biofig sync [--download-all]` | 刷新 9,000+ 官方直链索引（~10 秒）或全量预下载供完全离线使用 |
 | `bio_open_illustrator` | `biofig open-ai <fig.svg>` | macOS 专属：一键在 Adobe Illustrator 中无损打开为可编辑图层与真字体 |
